@@ -125,8 +125,8 @@ export function OrderForm({ order, items, onDone }: { order?: Order; items?: Ord
 
   return (
     <div className="space-y-4">
-      <Card>
-        <CardContent className="grid gap-3 pt-6 sm:grid-cols-[minmax(0,1fr)_auto]">
+      <Card className="border-primary/40">
+        <CardContent className="grid gap-3 pt-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
           <div className="space-y-1.5 min-w-0">
             <Label>{t("orders.client")}</Label>
             <Select value={clientId} onValueChange={setClientId}>
@@ -134,8 +134,18 @@ export function OrderForm({ order, items, onDone }: { order?: Order; items?: Ord
               <SelectContent>{clients.map((c) => <SelectItem key={c.id} value={c.id}>{c.full_name}{c.phone ? ` · ${c.phone}` : ""}</SelectItem>)}</SelectContent>
             </Select>
           </div>
+          <div className="space-y-1.5 min-w-0">
+            <Label>{t("team.takenBy")}</Label>
+            <Select value={takenBy} onValueChange={setTakenBy}>
+              <SelectTrigger className="h-12 text-base" aria-label={t("team.takenBy")}><SelectValue placeholder={t("team.pickMember")} /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="none">{t("stats.unassigned")}</SelectItem>
+                {members.filter((m) => m.active || m.id === order?.taken_by).map((m) => <SelectItem key={m.id} value={m.id}>{m.full_name}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
           <Button type="button" variant="outline" className="h-12 self-end" onClick={() => setClientOpen(true)}><UserPlus className="size-4" />{t("order.newClient")}</Button>
-          {clientId && <p className="text-sm text-muted-foreground sm:col-span-2">{t("credit.available")}: <span className="font-medium text-foreground">{fmtMinutes(available, t)}</span></p>}
+          {clientId && <p className="text-sm text-muted-foreground sm:col-span-3">{t("credit.available")}: <span className="font-medium text-foreground">{fmtMinutes(available, t)}</span></p>}
         </CardContent>
       </Card>
 
@@ -208,16 +218,6 @@ export function OrderForm({ order, items, onDone }: { order?: Order; items?: Ord
 
           <Card>
             <CardContent className="grid gap-3 p-3 sm:grid-cols-2">
-              <div className="space-y-1.5 sm:col-span-2">
-                <Label>{t("team.takenBy")}</Label>
-                <Select value={takenBy} onValueChange={setTakenBy}>
-                  <SelectTrigger className="h-11" aria-label={t("team.takenBy")}><SelectValue placeholder={t("team.pickMember")} /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="none">{t("stats.unassigned")}</SelectItem>
-                    {members.filter((m) => m.active || m.id === order?.taken_by).map((m) => <SelectItem key={m.id} value={m.id}>{m.full_name}</SelectItem>)}
-                  </SelectContent>
-                </Select>
-              </div>
               <div className="space-y-1.5"><Label htmlFor="od">{t("orders.orderDate")}</Label><Input id="od" type="date" value={orderDate} onChange={(e) => setOrderDate(e.target.value)} /></div>
               <div className="space-y-1.5"><Label htmlFor="pd">{t("orders.pickupDate")}</Label><Input id="pd" type="date" value={pickupDate} onChange={(e) => setPickupDate(e.target.value)} /></div>
               <div className="space-y-1.5">
