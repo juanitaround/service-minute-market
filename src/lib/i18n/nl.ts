@@ -54,7 +54,7 @@ export const nl = {
   "common.all": "Alle",
   "common.date": "Datum",
   "roles.admin": "Beheerder",
-  "roles.office": "Kantoor",
+  "roles.office": "Verkooppunt",
   "roles.worker": "Medewerker",
   "roles.none": "Geen rol",
   "status.received": "Ontvangen",

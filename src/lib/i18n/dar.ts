@@ -55,7 +55,7 @@ export const dar: Dict = {
   "common.all": "كلشي",
   "common.date": "التاريخ",
   "roles.admin": "المسؤول",
-  "roles.office": "البيرو",
+  "roles.office": "نقطة البيع",
   "roles.worker": "خدام",
   "roles.none": "بلا دور",
   "status.received": "توصلنا بيه",

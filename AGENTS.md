@@ -35,4 +35,4 @@ use the editor.
 - Cheque euro value comes from the cheque_rates table by order date, not hard-coded.
 - UI strings live in src/lib/i18n/<lang>.ts (nl is the source type); client-facing text (tickets, messages, terms, item names) only uses nl/fr/en; es and dar are staff UI only, dar is RTL.
 - Client messages open WhatsApp/SMS/e-mail links and are logged in message_logs; no SMS provider is connected yet.
-- Roles: admin, office, worker in user_roles; first signup becomes admin via handle_new_user trigger.
+- Roles: admin, office (shown as "point of sale"), worker in user_roles. Private system: public sign-up is off; accounts are added from the Users panel; first account becomes admin via handle_new_user trigger.

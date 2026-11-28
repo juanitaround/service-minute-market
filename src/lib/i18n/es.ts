@@ -55,7 +55,7 @@ export const es: Dict = {
   "common.all": "Todos",
   "common.date": "Fecha",
   "roles.admin": "Administrador",
-  "roles.office": "Oficina",
+  "roles.office": "Punto de venta",
   "roles.worker": "Trabajador",
   "roles.none": "Sin rol",
   "status.received": "Recibido",
