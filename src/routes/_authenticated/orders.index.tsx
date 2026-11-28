@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { Plus } from "lucide-react";
+import { Download, Plus } from "lucide-react";
+import { downloadBlob, toCsv } from "@/lib/download";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -27,9 +28,15 @@ function Orders() {
   const list = orders.filter((o) =>
     (status === "all" || o.status === status) &&
     (!q || o.ticket_number.includes(q) || (o.clients?.full_name ?? "").toLowerCase().includes(q.toLowerCase())));
+  function exportCsv() {
+    const rows = [["Ticket", t("orders.orderDate"), t("orders.pickupDate"), t("orders.client"), t("orders.status"), "Min", t("order.chequesDue"), t("fee.label") + " (€)", t("fee.method"), t("order.paid")]];
+    for (const o of list) rows.push([o.ticket_number, o.order_date, o.pickup_date ?? "", o.clients?.full_name ?? "", t(`status.${o.status}`), String(o.total_minutes), String(o.cheques_due), String(o.admin_fee_eur).replace(".", ","), o.payment_method ? t(o.payment_method === "cash" ? "pay.cash" : "pay.bancontact") : "", o.paid ? "✓" : ""]);
+    downloadBlob(new Blob([toCsv(rows)], { type: "text/csv;charset=utf-8" }), `bestellingen-${new Date().toISOString().slice(0, 10)}.csv`);
+  }
   return (
     <div>
       <PageHeader title={t("orders.title")}>
+        <Button variant="outline" onClick={exportCsv}><Download className="size-4" />{t("orders.export")}</Button>
         {isOffice && <Button asChild><Link to="/orders/new"><Plus className="size-4" />{t("nav.newOrder")}</Link></Button>}
       </PageHeader>
       <div className="mb-4 grid gap-2 sm:grid-cols-[minmax(0,1fr)_200px]">

@@ -15,6 +15,8 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedArticlesRouteImport } from './routes/_authenticated/articles'
 import { Route as AuthenticatedClientsRouteImport } from './routes/_authenticated/clients'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedFeesRouteImport } from './routes/_authenticated/fees'
+import { Route as AuthenticatedImportRouteImport } from './routes/_authenticated/import'
 import { Route as AuthenticatedMessagesRouteImport } from './routes/_authenticated/messages'
 import { Route as AuthenticatedPromotionsRouteImport } from './routes/_authenticated/promotions'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
@@ -52,6 +54,16 @@ const AuthenticatedClientsRoute = AuthenticatedClientsRouteImport.update({
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedFeesRoute = AuthenticatedFeesRouteImport.update({
+  id: '/fees',
+  path: '/fees',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedImportRoute = AuthenticatedImportRouteImport.update({
+  id: '/import',
+  path: '/import',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedMessagesRoute = AuthenticatedMessagesRouteImport.update({
@@ -107,6 +119,8 @@ export interface FileRoutesByFullPath {
   '/articles': typeof AuthenticatedArticlesRoute
   '/clients': typeof AuthenticatedClientsRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/fees': typeof AuthenticatedFeesRoute
+  '/import': typeof AuthenticatedImportRoute
   '/messages': typeof AuthenticatedMessagesRoute
   '/promotions': typeof AuthenticatedPromotionsRoute
   '/settings': typeof AuthenticatedSettingsRoute
@@ -123,6 +137,8 @@ export interface FileRoutesByTo {
   '/articles': typeof AuthenticatedArticlesRoute
   '/clients': typeof AuthenticatedClientsRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/fees': typeof AuthenticatedFeesRoute
+  '/import': typeof AuthenticatedImportRoute
   '/messages': typeof AuthenticatedMessagesRoute
   '/promotions': typeof AuthenticatedPromotionsRoute
   '/settings': typeof AuthenticatedSettingsRoute
@@ -141,6 +157,8 @@ export interface FileRoutesById {
   '/_authenticated/articles': typeof AuthenticatedArticlesRoute
   '/_authenticated/clients': typeof AuthenticatedClientsRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/fees': typeof AuthenticatedFeesRoute
+  '/_authenticated/import': typeof AuthenticatedImportRoute
   '/_authenticated/messages': typeof AuthenticatedMessagesRoute
   '/_authenticated/promotions': typeof AuthenticatedPromotionsRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
@@ -159,6 +177,8 @@ export interface FileRouteTypes {
     | '/articles'
     | '/clients'
     | '/dashboard'
+    | '/fees'
+    | '/import'
     | '/messages'
     | '/promotions'
     | '/settings'
@@ -175,6 +195,8 @@ export interface FileRouteTypes {
     | '/articles'
     | '/clients'
     | '/dashboard'
+    | '/fees'
+    | '/import'
     | '/messages'
     | '/promotions'
     | '/settings'
@@ -192,6 +214,8 @@ export interface FileRouteTypes {
     | '/_authenticated/articles'
     | '/_authenticated/clients'
     | '/_authenticated/dashboard'
+    | '/_authenticated/fees'
+    | '/_authenticated/import'
     | '/_authenticated/messages'
     | '/_authenticated/promotions'
     | '/_authenticated/settings'
@@ -251,6 +275,20 @@ declare module '@tanstack/react-router' {
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/fees': {
+      id: '/_authenticated/fees'
+      path: '/fees'
+      fullPath: '/fees'
+      preLoaderRoute: typeof AuthenticatedFeesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/import': {
+      id: '/_authenticated/import'
+      path: '/import'
+      fullPath: '/import'
+      preLoaderRoute: typeof AuthenticatedImportRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/messages': {
@@ -323,6 +361,8 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedArticlesRoute: typeof AuthenticatedArticlesRoute
   AuthenticatedClientsRoute: typeof AuthenticatedClientsRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedFeesRoute: typeof AuthenticatedFeesRoute
+  AuthenticatedImportRoute: typeof AuthenticatedImportRoute
   AuthenticatedMessagesRoute: typeof AuthenticatedMessagesRoute
   AuthenticatedPromotionsRoute: typeof AuthenticatedPromotionsRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
@@ -338,6 +378,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedArticlesRoute: AuthenticatedArticlesRoute,
   AuthenticatedClientsRoute: AuthenticatedClientsRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedFeesRoute: AuthenticatedFeesRoute,
+  AuthenticatedImportRoute: AuthenticatedImportRoute,
   AuthenticatedMessagesRoute: AuthenticatedMessagesRoute,
   AuthenticatedPromotionsRoute: AuthenticatedPromotionsRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,

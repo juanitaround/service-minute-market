@@ -15,6 +15,20 @@
       "when": 1795861215234,
       "tag": "0001_migration",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795863284698,
+      "tag": "0002_categories_images_region_fees",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795863298446,
+      "tag": "0003_article_images_policies",
+      "breakpoints": true
     }
   ]
 }

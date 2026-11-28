@@ -64,3 +64,21 @@ export function orderTotals(items: { minutes_per_unit: number; quantity: number 
   const c = settleCredit(net, availableCredit);
   return { gross, discount, net, creditUsed: c.used, toPay: c.remaining, cheques: c.cheques, creditAdded: c.added, exact: exactCheques(c.remaining) };
 }
+
+/** Administrative cost the client pays in euro: a fixed amount per whole cheque. */
+export function adminFee(cheques: number, perCheque: number) {
+  return Math.round(Math.max(0, cheques) * Math.max(0, Number(perCheque) || 0) * 100) / 100;
+}
+
+/** Sum admin fees per payment method for orders that are not cancelled. */
+export function feesByMethod(orders: { admin_fee_eur: number; payment_method: string | null; status: string }[]) {
+  const r = { bancontact: 0, cash: 0, none: 0, total: 0 };
+  for (const o of orders) {
+    if (o.status === "cancelled") continue;
+    const v = Number(o.admin_fee_eur) || 0;
+    const k = o.payment_method === "bancontact" || o.payment_method === "cash" ? o.payment_method : "none";
+    r[k] = Math.round((r[k] + v) * 100) / 100;
+    r.total = Math.round((r.total + v) * 100) / 100;
+  }
+  return r;
+}

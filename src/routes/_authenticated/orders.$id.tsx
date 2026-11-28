@@ -15,14 +15,14 @@ import { SendMessageDialog } from "@/components/send-message-dialog";
 import { PageHeader, StatusBadge } from "@/components/status-badge";
 import { useRoleFlags } from "@/hooks/use-auth";
 import { useT } from "@/lib/i18n";
-import { articlesQuery, clientsQuery, creditsQuery, orderQuery, promotionsQuery, ratesQuery } from "@/lib/queries";
+import { articlesQuery, categoriesQuery, settingsQuery, clientsQuery, creditsQuery, orderQuery, promotionsQuery, ratesQuery } from "@/lib/queries";
 import { euroValue, exactCheques, rateOn } from "@/lib/cheques";
 import { STATUSES, fmtDate, fmtEur, fmtMinutes, type OrderStatus } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/orders/$id")({
   head: () => ({ meta: [{ title: "Bestelling — T.C Services portal" }, { name: "description", content: "Bestelling bekijken en bewerken." }, { property: "og:title", content: "Bestelling — T.C Services portal" }, { property: "og:description", content: "Bestelling bekijken en bewerken." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   loader: async ({ context: { queryClient: qc }, params }) => {
-    const [d] = await Promise.all([qc.ensureQueryData(orderQuery(params.id)), qc.ensureQueryData(ratesQuery()), qc.ensureQueryData(promotionsQuery()), qc.ensureQueryData(clientsQuery()), qc.ensureQueryData(articlesQuery()), qc.ensureQueryData(creditsQuery())]);
+    const [d] = await Promise.all([qc.ensureQueryData(orderQuery(params.id)), qc.ensureQueryData(ratesQuery()), qc.ensureQueryData(promotionsQuery()), qc.ensureQueryData(clientsQuery()), qc.ensureQueryData(articlesQuery()), qc.ensureQueryData(creditsQuery()), qc.ensureQueryData(categoriesQuery()), qc.ensureQueryData(settingsQuery())]);
     if (!d.order) throw notFound();
   },
   component: OrderPage,
@@ -50,7 +50,7 @@ function OrderPage() {
   const promo = promos.find((p) => p.id === order.promotion_id);
   const due = order.cheques_due;
 
-  async function patch(p: { status?: OrderStatus; paid?: boolean; cheques_received?: number }) {
+  async function patch(p: { status?: OrderStatus; paid?: boolean; cheques_received?: number; payment_method?: string | null }) {
     const r = await supabase.from("orders").update(p).eq("id", id);
     if (r.error) { toast.error(t("common.error"), { description: r.error.message }); return; }
     toast.success(t("order.updated"));
@@ -153,6 +153,14 @@ function OrderPage() {
                   <div className="flex gap-2">
                     <Input id="rc" type="number" min={0} step="1" value={received} onChange={(e) => setReceived(e.target.value)} />
                     <Button variant="secondary" onClick={() => patch({ cheques_received: Number(received) || 0, paid: (Number(received) || 0) >= due })}>{t("common.save")}</Button>
+                  </div>
+                </div>
+                <div className="rounded-lg border p-3 space-y-2">
+                  <div className="flex justify-between text-sm"><span className="text-muted-foreground">{t("fee.label")}</span><span className="font-semibold">{fmtEur(Number(order.admin_fee_eur), locale)}</span></div>
+                  <div className="grid grid-cols-2 gap-2">
+                    {(["bancontact", "cash"] as const).map((m) => (
+                      <Button key={m} type="button" variant={order.payment_method === m ? "default" : "outline"} onClick={() => patch({ payment_method: order.payment_method === m ? null : m })}>{t(`pay.${m}`)}</Button>
+                    ))}
                   </div>
                 </div>
                 <div className="flex items-center justify-between">

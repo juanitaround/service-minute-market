@@ -1,0 +1,4 @@
+CREATE POLICY "Staff read article images" ON storage.objects FOR SELECT TO authenticated USING (bucket_id = 'article-images' AND (SELECT public.is_staff((SELECT auth.uid()))));
+CREATE POLICY "Admin insert article images" ON storage.objects FOR INSERT TO authenticated WITH CHECK (bucket_id = 'article-images' AND (SELECT public.has_role((SELECT auth.uid()), 'admin')));
+CREATE POLICY "Admin update article images" ON storage.objects FOR UPDATE TO authenticated USING (bucket_id = 'article-images' AND (SELECT public.has_role((SELECT auth.uid()), 'admin')));
+CREATE POLICY "Admin delete article images" ON storage.objects FOR DELETE TO authenticated USING (bucket_id = 'article-images' AND (SELECT public.has_role((SELECT auth.uid()), 'admin')));

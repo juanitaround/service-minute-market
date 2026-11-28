@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { settleCredit, chequesDue, discountMinutes, euroValue, exactCheques, orderTotals, promoValidOn, rateOn } from "./cheques";
+import { adminFee, feesByMethod, settleCredit, chequesDue, discountMinutes, euroValue, exactCheques, orderTotals, promoValidOn, rateOn } from "./cheques";
 
 const rates = [{ valid_from: "2000-01-01", value_eur: 10 }, { valid_from: "2027-01-01", value_eur: 12 }];
 
@@ -35,5 +35,21 @@ describe("dienstencheque rules", () => {
   it("saved credit is used first on the next order", () => {
     expect(settleCredit(60, 45)).toEqual({ used: 45, remaining: 15, cheques: 1, added: 45 });
     expect(settleCredit(30, 45)).toEqual({ used: 30, remaining: 0, cheques: 0, added: 0 });
+  });
+});
+
+describe("administrative costs", () => {
+  it("charges €1 per cheque", () => {
+    expect(adminFee(2, 1)).toBe(2);
+    expect(adminFee(0, 1)).toBe(0);
+  });
+  it("totals fees per payment method and skips cancelled orders", () => {
+    const r = feesByMethod([
+      { admin_fee_eur: 2, payment_method: "cash", status: "received" },
+      { admin_fee_eur: 3, payment_method: "bancontact", status: "ready" },
+      { admin_fee_eur: 1, payment_method: "cash", status: "cancelled" },
+      { admin_fee_eur: 1, payment_method: null, status: "received" },
+    ]);
+    expect(r).toEqual({ bancontact: 3, cash: 2, none: 1, total: 6 });
   });
 });

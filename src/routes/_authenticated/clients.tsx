@@ -40,7 +40,7 @@ function Clients() {
           <div key={c.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 p-4">
             <div className="min-w-0">
               <div className="flex items-center gap-2"><span className="truncate font-medium">{c.full_name}</span><Badge variant="outline" className="uppercase">{c.language}</Badge></div>
-              <div className="truncate text-xs text-muted-foreground">{[c.phone, c.email].filter(Boolean).join(" · ") || "—"}</div>
+              <div className="truncate text-xs text-muted-foreground">{[t(c.region === "brussels" ? "region.brussels" : "region.flanders"), c.phone, c.email].filter(Boolean).join(" · ")}</div>
               <div className="text-xs text-muted-foreground">{t("clients.orders")}: {count(c.id)} · {t("credit.label")}: {fmtMinutes(credits[c.id] ?? 0, t)}</div>
             </div>
             <div className="flex gap-1">

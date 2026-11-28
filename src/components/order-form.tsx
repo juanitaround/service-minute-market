@@ -10,10 +10,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ArticleImage } from "@/components/article-image";
 import { ClientDialog } from "@/components/client-dialog";
 import { useT } from "@/lib/i18n";
-import { articlesQuery, clientsQuery, creditsQuery, promotionsQuery, ratesQuery, type Order, type OrderItem } from "@/lib/queries";
-import { euroValue, lineMinutes, orderTotals, promoValidOn, rateOn } from "@/lib/cheques";
+import { articlesQuery, categoriesQuery, clientsQuery, creditsQuery, promotionsQuery, ratesQuery, settingsQuery, type Order, type OrderItem } from "@/lib/queries";
+import { adminFee, euroValue, lineMinutes, orderTotals, promoValidOn, rateOn } from "@/lib/cheques";
 import { articleName, fmtDate, fmtEur, fmtMinutes, today } from "@/lib/format";
 
 type Line = { key: string; article_id: string | null; article_name: string; minutes_per_unit: number; quantity: number };
@@ -27,6 +29,10 @@ export function OrderForm({ order, items, onDone }: { order?: Order; items?: Ord
   const { data: promos } = useSuspenseQuery(promotionsQuery());
   const { data: rates } = useSuspenseQuery(ratesQuery());
   const { data: credits } = useSuspenseQuery(creditsQuery());
+  const { data: categories } = useSuspenseQuery(categoriesQuery());
+  const { data: settings } = useSuspenseQuery(settingsQuery());
+  const [cat, setCat] = useState("all");
+  const [payMethod, setPayMethod] = useState<string>(order?.payment_method ?? "none");
 
   const [clientId, setClientId] = useState(order?.client_id ?? "");
   const [orderDate, setOrderDate] = useState(order?.order_date ?? today());
@@ -48,7 +54,9 @@ export function OrderForm({ order, items, onDone }: { order?: Order; items?: Ord
   const available = Math.max(0, (credits[clientId] ?? 0) - ownCredit);
   const totals = orderTotals(lines, promo, available);
   const rate = rateOn(rates, orderDate);
-  const activeArticles = useMemo(() => articles.filter((a) => a.active), [articles]);
+  const activeArticles = useMemo(() => articles.filter((a) => a.active && (cat === "all" || (cat === "none" ? !a.category_id : a.category_id === cat))), [articles, cat]);
+  const hasUncategorised = articles.some((a) => a.active && !a.category_id);
+  const fee = adminFee(totals.cheques, Number(settings.admin_fee_per_cheque));
 
   function addArticle(a: (typeof articles)[number]) {
     setLines((ls) => {
@@ -78,6 +86,7 @@ export function OrderForm({ order, items, onDone }: { order?: Order; items?: Ord
       promotion_id: promo ? promo.id : null, notes: notes || null,
       gross_minutes: totals.gross, discount_minutes: totals.discount, total_minutes: totals.net,
       credit_used_minutes: totals.creditUsed, credit_added_minutes: totals.creditAdded, cheques_due: totals.cheques,
+      admin_fee_eur: fee, payment_method: payMethod === "none" ? null : payMethod,
     };
     try {
       let id = order?.id;
@@ -111,113 +120,140 @@ export function OrderForm({ order, items, onDone }: { order?: Order; items?: Ord
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-      <div className="space-y-6 min-w-0">
-        <Card>
-          <CardHeader><CardTitle className="text-lg">{t("order.details")}</CardTitle></CardHeader>
-          <CardContent className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5 sm:col-span-2">
-              <Label>{t("orders.client")}</Label>
-              <div className="flex gap-2">
-                <Select value={clientId} onValueChange={setClientId}>
-                  <SelectTrigger className="flex-1 min-w-0" aria-label={t("orders.client")}><SelectValue placeholder={t("order.selectClient")} /></SelectTrigger>
-                  <SelectContent>{clients.map((c) => <SelectItem key={c.id} value={c.id}>{c.full_name}{c.phone ? ` · ${c.phone}` : ""}</SelectItem>)}</SelectContent>
-                </Select>
-                <Button type="button" variant="outline" onClick={() => setClientOpen(true)}><UserPlus className="size-4" /><span className="hidden sm:inline">{t("order.newClient")}</span></Button>
-              </div>
-            </div>
-            <div className="space-y-1.5"><Label htmlFor="od">{t("orders.orderDate")}</Label><Input id="od" type="date" value={orderDate} onChange={(e) => setOrderDate(e.target.value)} /></div>
-            <div className="space-y-1.5"><Label htmlFor="pd">{t("orders.pickupDate")}</Label><Input id="pd" type="date" value={pickupDate} onChange={(e) => setPickupDate(e.target.value)} /></div>
-            <div className="space-y-1.5">
-              <Label>{t("order.voucherType")}</Label>
-              <Select value={voucherType} onValueChange={setVoucherType}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="electronic">{t("voucher.electronic")}</SelectItem>
-                  <SelectItem value="paper">{t("voucher.paper")}</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-1.5">
-              <Label>{t("order.promotion")}</Label>
-              <Select value={promoId} onValueChange={setPromoId}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="none">{t("order.noPromotion")}</SelectItem>
-                  {usablePromos.map((p) => <SelectItem key={p.id} value={p.id}>{p.name} ({p.discount_type === "percent" ? `-${p.discount_value}%` : `-${p.discount_value} ${t("units.min")}`})</SelectItem>)}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-1.5 sm:col-span-2"><Label htmlFor="notes">{t("common.notes")}</Label><Textarea id="notes" value={notes} onChange={(e) => setNotes(e.target.value)} /></div>
-          </CardContent>
-        </Card>
+    <div className="space-y-4">
+      <Card>
+        <CardContent className="grid gap-3 pt-6 sm:grid-cols-[minmax(0,1fr)_auto]">
+          <div className="space-y-1.5 min-w-0">
+            <Label>{t("orders.client")}</Label>
+            <Select value={clientId} onValueChange={setClientId}>
+              <SelectTrigger className="h-12 text-base" aria-label={t("orders.client")}><SelectValue placeholder={t("order.selectClient")} /></SelectTrigger>
+              <SelectContent>{clients.map((c) => <SelectItem key={c.id} value={c.id}>{c.full_name}{c.phone ? ` · ${c.phone}` : ""}</SelectItem>)}</SelectContent>
+            </Select>
+          </div>
+          <Button type="button" variant="outline" className="h-12 self-end" onClick={() => setClientOpen(true)}><UserPlus className="size-4" />{t("order.newClient")}</Button>
+          {clientId && <p className="text-sm text-muted-foreground sm:col-span-2">{t("credit.available")}: <span className="font-medium text-foreground">{fmtMinutes(available, t)}</span></p>}
+        </CardContent>
+      </Card>
 
-        <Card>
-          <CardHeader><CardTitle className="text-lg">{t("order.items")}</CardTitle><p className="text-sm text-muted-foreground">{t("order.pickArticle")}</p></CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
-              {activeArticles.map((a) => (
-                <button key={a.id} type="button" onClick={() => addArticle(a)} className="rounded-lg border bg-card p-3 text-start transition-colors hover:border-primary hover:bg-secondary">
-                  <div className="truncate font-medium">{articleName(a, lang)}</div>
-                  <div className="text-xs text-muted-foreground">{a.minutes} {t("units.min")}</div>
-                </button>
-              ))}
-            </div>
-            <div className="grid grid-cols-[minmax(0,1fr)_90px_auto] gap-2">
-              <Input placeholder={t("order.customItem")} value={customName} onChange={(e) => setCustomName(e.target.value)} />
-              <Input type="number" min={0} placeholder={t("units.min")} value={customMin} onChange={(e) => setCustomMin(e.target.value)} />
-              <Button type="button" variant="secondary" onClick={addCustom} aria-label={t("order.addItem")}><Plus className="size-4" /></Button>
-            </div>
-            {lines.length > 0 && (
-              <div className="divide-y rounded-lg border">
-                {lines.map((l) => (
-                  <div key={l.key} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 p-3 sm:grid-cols-[minmax(0,1fr)_auto_auto_auto]">
+      <div className="grid gap-4 lg:grid-cols-5">
+        <div className="space-y-4 lg:col-span-3 min-w-0">
+          <Card>
+            <CardContent className="space-y-4 p-3 md:p-4">
+              <Tabs value={cat} onValueChange={setCat}>
+                <TabsList className="h-auto w-full flex-wrap">
+                  <TabsTrigger value="all" className="min-w-[90px] flex-1">{t("cat.all")}</TabsTrigger>
+                  {categories.map((c) => <TabsTrigger key={c.id} value={c.id} className="min-w-[110px] flex-1">{articleName(c, lang)}</TabsTrigger>)}
+                  {hasUncategorised && <TabsTrigger value="none" className="min-w-[110px] flex-1">{t("cat.none")}</TabsTrigger>}
+                </TabsList>
+              </Tabs>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+                {activeArticles.map((a) => (
+                  <button key={a.id} type="button" onClick={() => addArticle(a)} className="group flex flex-col overflow-hidden rounded-xl border-2 bg-card text-center transition-all hover:border-primary active:scale-[0.97] touch-manipulation">
+                    <ArticleImage path={a.image_url} className="aspect-square w-full" />
+                    <div className="p-2">
+                      <div className="line-clamp-2 text-sm font-semibold md:text-base">{articleName(a, lang)}</div>
+                      <div className="text-xs text-muted-foreground">{a.minutes} {t("units.min")}</div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+              <div className="grid grid-cols-[minmax(0,1fr)_90px_auto] gap-2">
+                <Input placeholder={t("order.customItem")} value={customName} onChange={(e) => setCustomName(e.target.value)} />
+                <Input type="number" min={0} placeholder={t("units.min")} value={customMin} onChange={(e) => setCustomMin(e.target.value)} />
+                <Button type="button" variant="secondary" onClick={addCustom} aria-label={t("order.addItem")}><Plus className="size-4" /></Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        <div className="space-y-3 lg:col-span-2">
+          <Card>
+            <CardHeader className="py-3"><CardTitle className="flex items-center justify-between text-base">{t("order.cart")}<span className="rounded-full bg-secondary px-2 text-sm">{lines.reduce((n, l) => n + l.quantity, 0)}</span></CardTitle></CardHeader>
+            <CardContent className="max-h-[55vh] space-y-2 overflow-y-auto p-3">
+              {lines.length === 0 && <p className="py-6 text-center text-sm text-muted-foreground">{t("order.cartEmpty")}</p>}
+              {lines.map((l) => {
+                const art = articles.find((x) => x.id === l.article_id);
+                return (
+                  <div key={l.key} className="grid grid-cols-[48px_minmax(0,1fr)_auto] items-center gap-2 rounded-lg border p-2">
+                    <ArticleImage path={art?.image_url} className="size-12 rounded-md" />
                     <div className="min-w-0">
                       <div className="truncate font-medium">{displayName(l)}</div>
                       <div className="flex items-center gap-1 text-xs text-muted-foreground">
                         <Input type="number" min={0} aria-label={t("order.minPerUnit")} className="h-7 w-16 px-2 text-xs" value={l.minutes_per_unit} onChange={(e) => update(l.key, { minutes_per_unit: Math.max(0, parseInt(e.target.value, 10) || 0) })} />
-                        {t("units.min")} / {t("order.qty").toLowerCase()}
+                        {t("units.min")} · {fmtMinutes(lineMinutes(l.minutes_per_unit, l.quantity), t)}
                       </div>
                     </div>
                     <div className="flex items-center gap-1">
                       <Button type="button" size="icon" variant="outline" className="size-8" aria-label="-" onClick={() => l.quantity > 1 ? update(l.key, { quantity: l.quantity - 1 }) : setLines((ls) => ls.filter((x) => x.key !== l.key))}><Minus className="size-3" /></Button>
-                      <span className="w-8 text-center font-medium tabular-nums">{l.quantity}</span>
+                      <span className="w-6 text-center font-medium tabular-nums">{l.quantity}</span>
                       <Button type="button" size="icon" variant="outline" className="size-8" aria-label="+" onClick={() => update(l.key, { quantity: l.quantity + 1 })}><Plus className="size-3" /></Button>
+                      <Button type="button" size="icon" variant="ghost" className="size-8" aria-label={t("common.delete")} onClick={() => setLines((ls) => ls.filter((x) => x.key !== l.key))}><Trash2 className="size-4" /></Button>
                     </div>
-                    <div className="text-end text-sm font-medium tabular-nums sm:w-24">{fmtMinutes(lineMinutes(l.minutes_per_unit, l.quantity), t)}</div>
-                    <Button type="button" size="icon" variant="ghost" className="size-8 justify-self-end" aria-label={t("common.delete")} onClick={() => setLines((ls) => ls.filter((x) => x.key !== l.key))}><Trash2 className="size-4" /></Button>
                   </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      </div>
+                );
+              })}
+            </CardContent>
+          </Card>
 
-      <div className="lg:sticky lg:top-6 h-fit">
-        <Card className="border-primary/30">
-          <CardContent className="space-y-3 pt-6">
-            <Row label={t("order.gross")} value={fmtMinutes(totals.gross, t)} />
-            {totals.discount > 0 && <Row label={t("order.discount")} value={`− ${fmtMinutes(totals.discount, t)}`} />}
-            {totals.creditUsed > 0 && <Row label={t("credit.used")} value={`− ${fmtMinutes(totals.creditUsed, t)}`} />}
-            <Row label={t("order.netTotal")} value={fmtMinutes(totals.toPay, t)} strong />
-            <div className="rounded-lg bg-sidebar p-4 text-sidebar-foreground">
-              <div className="text-xs uppercase tracking-wide text-sidebar-foreground/60">{t("order.chequesDue")}</div>
-              <div className="font-display text-4xl font-bold text-sidebar-primary" data-testid="cheques-due">{totals.cheques}</div>
-              <div className="text-sm">{totals.cheques === 1 ? t("units.cheque") : t("units.cheques")} · {t("order.chequesExact")} {totals.exact.toLocaleString(locale)}</div>
-            </div>
-            {clientId && <Row label={t("credit.available")} value={fmtMinutes(available, t)} />}
-            {totals.creditAdded > 0 && <Row label={t("credit.added")} value={`+ ${fmtMinutes(totals.creditAdded, t)}`} />}
-            {rate && (
-              <>
-                <Row label={t("order.euroValue")} value={fmtEur(euroValue(totals.cheques * 60, rate), locale)} />
-                <p className="text-xs text-muted-foreground">{t("order.rateInfo", { value: Number(rate.value_eur).toLocaleString(locale), date: fmtDate(rate.valid_from, locale) })}</p>
-              </>
-            )}
-            <Button className="h-12 w-full text-base" onClick={save} disabled={busy}>{order ? t("common.save") : t("order.create")}</Button>
-            {onDone && <Button variant="outline" className="w-full" onClick={onDone}>{t("common.cancel")}</Button>}
-          </CardContent>
-        </Card>
+          <Card>
+            <CardContent className="grid gap-3 p-3 sm:grid-cols-2">
+              <div className="space-y-1.5"><Label htmlFor="od">{t("orders.orderDate")}</Label><Input id="od" type="date" value={orderDate} onChange={(e) => setOrderDate(e.target.value)} /></div>
+              <div className="space-y-1.5"><Label htmlFor="pd">{t("orders.pickupDate")}</Label><Input id="pd" type="date" value={pickupDate} onChange={(e) => setPickupDate(e.target.value)} /></div>
+              <div className="space-y-1.5">
+                <Label>{t("order.voucherType")}</Label>
+                <Select value={voucherType} onValueChange={setVoucherType}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="electronic">{t("voucher.electronic")}</SelectItem>
+                    <SelectItem value="paper">{t("voucher.paper")}</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-1.5">
+                <Label>{t("order.promotion")}</Label>
+                <Select value={promoId} onValueChange={setPromoId}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">{t("order.noPromotion")}</SelectItem>
+                    {usablePromos.map((p) => <SelectItem key={p.id} value={p.id}>{p.name} ({p.discount_type === "percent" ? `-${p.discount_value}%` : `-${p.discount_value} ${t("units.min")}`})</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-1.5 sm:col-span-2"><Label htmlFor="notes">{t("common.notes")}</Label><Textarea id="notes" rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} /></div>
+            </CardContent>
+          </Card>
+
+          <Card className="border-primary/30">
+            <CardContent className="space-y-3 pt-6">
+              <Row label={t("order.gross")} value={fmtMinutes(totals.gross, t)} />
+              {totals.discount > 0 && <Row label={t("order.discount")} value={`− ${fmtMinutes(totals.discount, t)}`} />}
+              {totals.creditUsed > 0 && <Row label={t("credit.used")} value={`− ${fmtMinutes(totals.creditUsed, t)}`} />}
+              <Row label={t("order.netTotal")} value={fmtMinutes(totals.toPay, t)} strong />
+              <div className="rounded-lg bg-sidebar p-4 text-sidebar-foreground">
+                <div className="text-xs uppercase tracking-wide text-sidebar-foreground/60">{t("order.chequesDue")}</div>
+                <div className="font-display text-4xl font-bold text-sidebar-primary" data-testid="cheques-due">{totals.cheques}</div>
+                <div className="text-sm">{totals.cheques === 1 ? t("units.cheque") : t("units.cheques")} · {t("order.chequesExact")} {totals.exact.toLocaleString(locale)}</div>
+              </div>
+              {totals.creditAdded > 0 && <Row label={t("credit.added")} value={`+ ${fmtMinutes(totals.creditAdded, t)}`} />}
+              {rate && (
+                <>
+                  <Row label={t("order.euroValue")} value={fmtEur(euroValue(totals.cheques * 60, rate), locale)} />
+                  <p className="text-xs text-muted-foreground">{t("order.rateInfo", { value: Number(rate.value_eur).toLocaleString(locale), date: fmtDate(rate.valid_from, locale) })}</p>
+                </>
+              )}
+              <div className="space-y-2 rounded-lg border p-3">
+                <Row label={t("fee.label")} value={fmtEur(fee, locale)} strong />
+                <div className="grid grid-cols-2 gap-2">
+                  {(["bancontact", "cash"] as const).map((m) => (
+                    <Button key={m} type="button" variant={payMethod === m ? "default" : "outline"} onClick={() => setPayMethod(payMethod === m ? "none" : m)}>{t(`pay.${m}`)}</Button>
+                  ))}
+                </div>
+              </div>
+              <Button className="h-12 w-full text-base" onClick={save} disabled={busy}>{order ? t("common.save") : t("order.create")}</Button>
+              {onDone && <Button variant="outline" className="w-full" onClick={onDone}>{t("common.cancel")}</Button>}
+            </CardContent>
+          </Card>
+        </div>
       </div>
       <ClientDialog open={clientOpen} onOpenChange={setClientOpen} onSaved={(c) => setClientId(c.id)} />
     </div>

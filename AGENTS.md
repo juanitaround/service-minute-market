@@ -36,3 +36,7 @@ use the editor.
 - UI strings live in src/lib/i18n/<lang>.ts (nl is the source type); client-facing text (tickets, messages, terms, item names) only uses nl/fr/en; es and dar are staff UI only, dar is RTL.
 - Client messages open WhatsApp/SMS/e-mail links and are logged in message_logs; no SMS provider is connected yet.
 - Roles: admin, office (shown as "point of sale"), worker in user_roles. Private system: public sign-up is off; accounts are added from the Users panel; first account becomes admin via handle_new_user trigger.
+- Article pictures live in the private `article-images` bucket (public buckets are blocked); show them via signed URLs in components/article-image.tsx.
+- Admin fee (euro per cheque, settings.admin_fee_per_cheque) is snapshotted on orders.admin_fee_eur with payment_method; daily totals use feesByMethod in cheques.ts.
+- Client starting credit is clients.opening_credit_minutes, added inside the client_credits view so credit stays derived.
+- Client list import maps loose nl/fr/en headers in src/lib/client-import.ts (tested); xlsx is dynamic-imported in the browser only.

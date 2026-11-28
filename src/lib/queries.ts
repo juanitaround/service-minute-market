@@ -70,3 +70,8 @@ export const creditsQuery = () => queryOptions({
     return map;
   },
 });
+export type Category = Tables<"categories">;
+export const categoriesQuery = () => queryOptions({
+  queryKey: ["categories"],
+  queryFn: async () => must(await supabase.from("categories").select("*").order("sort_order").order("name_nl")),
+});

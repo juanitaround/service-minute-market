@@ -11,8 +11,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { CLIENT_LANGS, useT } from "@/lib/i18n";
 import type { Client } from "@/lib/queries";
 
-type Form = { full_name: string; phone: string; email: string; address: string; language: string; voucher_type: string; notes: string };
-const EMPTY: Form = { full_name: "", phone: "", email: "", address: "", language: "nl", voucher_type: "electronic", notes: "" };
+type Form = { full_name: string; phone: string; email: string; address: string; language: string; voucher_type: string; notes: string; region: string; opening_credit_minutes: string };
+const EMPTY: Form = { full_name: "", phone: "", email: "", address: "", language: "nl", voucher_type: "electronic", notes: "", region: "flanders", opening_credit_minutes: "0" };
 
 export function ClientDialog({ open, onOpenChange, client, onSaved }: { open: boolean; onOpenChange: (o: boolean) => void; client?: Client | null; onSaved?: (c: Client) => void }) {
   const { t } = useT();
@@ -20,14 +20,15 @@ export function ClientDialog({ open, onOpenChange, client, onSaved }: { open: bo
   const [f, setF] = useState<Form>(EMPTY);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
-    if (open) setF(client ? { full_name: client.full_name, phone: client.phone ?? "", email: client.email ?? "", address: client.address ?? "", language: client.language, voucher_type: client.voucher_type, notes: client.notes ?? "" } : EMPTY);
+    if (open) setF(client ? { full_name: client.full_name, phone: client.phone ?? "", email: client.email ?? "", address: client.address ?? "", language: client.language, voucher_type: client.voucher_type, notes: client.notes ?? "", region: client.region, opening_credit_minutes: String(client.opening_credit_minutes) } : EMPTY);
   }, [open, client]);
   const set = (k: keyof Form) => (v: string) => setF((p) => ({ ...p, [k]: v }));
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     setBusy(true);
-    const row = { ...f, phone: f.phone || null, email: f.email || null, address: f.address || null, notes: f.notes || null };
+    const row = { ...f, phone: f.phone || null, email: f.email || null, address: f.address || null, notes: f.notes || null, opening_credit_minutes: Math.max(0, parseInt(f.opening_credit_minutes, 10) || 0) };
+    qc.invalidateQueries({ queryKey: ["credits"] });
     const res = client
       ? await supabase.from("clients").update(row).eq("id", client.id).select().single()
       : await supabase.from("clients").insert(row).select().single();
@@ -48,6 +49,19 @@ export function ClientDialog({ open, onOpenChange, client, onSaved }: { open: bo
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5"><Label htmlFor="c-phone">{t("common.phone")}</Label><Input id="c-phone" type="tel" value={f.phone} onChange={(e) => set("phone")(e.target.value)} placeholder="0470 12 34 56" /></div>
             <div className="space-y-1.5"><Label htmlFor="c-email">{t("common.email")}</Label><Input id="c-email" type="email" value={f.email} onChange={(e) => set("email")(e.target.value)} /></div>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label>{t("clients.region")}</Label>
+              <Select value={f.region} onValueChange={set("region")}>
+                <SelectTrigger aria-label={t("clients.region")}><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="flanders">{t("region.flanders")}</SelectItem>
+                  <SelectItem value="brussels">{t("region.brussels")}</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1.5"><Label htmlFor="c-credit">{t("clients.openingCredit")}</Label><Input id="c-credit" type="number" min={0} value={f.opening_credit_minutes} onChange={(e) => set("opening_credit_minutes")(e.target.value)} /><p className="text-xs text-muted-foreground">{t("clients.openingCreditHint")}</p></div>
           </div>
           <div className="space-y-1.5"><Label htmlFor="c-addr">{t("common.address")}</Label><Input id="c-addr" value={f.address} onChange={(e) => set("address")(e.target.value)} /></div>
           <div className="grid gap-3 sm:grid-cols-2">

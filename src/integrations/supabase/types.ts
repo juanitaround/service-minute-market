@@ -17,8 +17,10 @@ export type Database = {
       articles: {
         Row: {
           active: boolean
+          category_id: string | null
           created_at: string
           id: string
+          image_url: string | null
           minutes: number
           name_en: string
           name_fr: string
@@ -27,8 +29,10 @@ export type Database = {
         }
         Insert: {
           active?: boolean
+          category_id?: string | null
           created_at?: string
           id?: string
+          image_url?: string | null
           minutes?: number
           name_en?: string
           name_fr?: string
@@ -37,9 +41,46 @@ export type Database = {
         }
         Update: {
           active?: boolean
+          category_id?: string | null
           created_at?: string
           id?: string
+          image_url?: string | null
           minutes?: number
+          name_en?: string
+          name_fr?: string
+          name_nl?: string
+          sort_order?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "articles_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      categories: {
+        Row: {
+          created_at: string
+          id: string
+          name_en: string
+          name_fr: string
+          name_nl: string
+          sort_order: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name_en?: string
+          name_fr?: string
+          name_nl: string
+          sort_order?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
           name_en?: string
           name_fr?: string
           name_nl?: string
@@ -78,7 +119,9 @@ export type Database = {
           id: string
           language: string
           notes: string | null
+          opening_credit_minutes: number
           phone: string | null
+          region: string
           updated_at: string
           voucher_type: string
         }
@@ -91,7 +134,9 @@ export type Database = {
           id?: string
           language?: string
           notes?: string | null
+          opening_credit_minutes?: number
           phone?: string | null
+          region?: string
           updated_at?: string
           voucher_type?: string
         }
@@ -104,7 +149,9 @@ export type Database = {
           id?: string
           language?: string
           notes?: string | null
+          opening_credit_minutes?: number
           phone?: string | null
+          region?: string
           updated_at?: string
           voucher_type?: string
         }
@@ -145,6 +192,13 @@ export type Database = {
           template_id?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "message_logs_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "client_credits"
+            referencedColumns: ["client_id"]
+          },
           {
             foreignKeyName: "message_logs_client_id_fkey"
             columns: ["client_id"]
@@ -254,6 +308,7 @@ export type Database = {
       }
       orders: {
         Row: {
+          admin_fee_eur: number
           cheques_due: number
           cheques_received: number
           client_id: string
@@ -267,6 +322,7 @@ export type Database = {
           notes: string | null
           order_date: string
           paid: boolean
+          payment_method: string | null
           pickup_date: string | null
           promotion_id: string | null
           status: Database["public"]["Enums"]["order_status"]
@@ -276,6 +332,7 @@ export type Database = {
           voucher_type: string
         }
         Insert: {
+          admin_fee_eur?: number
           cheques_due?: number
           cheques_received?: number
           client_id: string
@@ -289,6 +346,7 @@ export type Database = {
           notes?: string | null
           order_date?: string
           paid?: boolean
+          payment_method?: string | null
           pickup_date?: string | null
           promotion_id?: string | null
           status?: Database["public"]["Enums"]["order_status"]
@@ -298,6 +356,7 @@ export type Database = {
           voucher_type?: string
         }
         Update: {
+          admin_fee_eur?: number
           cheques_due?: number
           cheques_received?: number
           client_id?: string
@@ -311,6 +370,7 @@ export type Database = {
           notes?: string | null
           order_date?: string
           paid?: boolean
+          payment_method?: string | null
           pickup_date?: string | null
           promotion_id?: string | null
           status?: Database["public"]["Enums"]["order_status"]
@@ -320,6 +380,13 @@ export type Database = {
           voucher_type?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "orders_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "client_credits"
+            referencedColumns: ["client_id"]
+          },
           {
             foreignKeyName: "orders_client_id_fkey"
             columns: ["client_id"]
@@ -398,6 +465,7 @@ export type Database = {
       }
       settings: {
         Row: {
+          admin_fee_per_cheque: number
           company_address: string
           company_email: string
           company_name: string
@@ -409,6 +477,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          admin_fee_per_cheque?: number
           company_address?: string
           company_email?: string
           company_name?: string
@@ -420,6 +489,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          admin_fee_per_cheque?: number
           company_address?: string
           company_email?: string
           company_name?: string
@@ -460,15 +530,15 @@ export type Database = {
           client_id: string | null
           credit_minutes: number | null
         }
-        Relationships: [
-          {
-            foreignKeyName: "orders_client_id_fkey"
-            columns: ["client_id"]
-            isOneToOne: false
-            referencedRelation: "clients"
-            referencedColumns: ["id"]
-          },
-        ]
+        Insert: {
+          client_id?: string | null
+          credit_minutes?: never
+        }
+        Update: {
+          client_id?: string | null
+          credit_minutes?: never
+        }
+        Relationships: []
       }
     }
     Functions: {
