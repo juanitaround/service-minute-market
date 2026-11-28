@@ -1,0 +1,39 @@
+import { describe, it, expect } from "vitest";
+import { settleCredit, chequesDue, discountMinutes, euroValue, exactCheques, orderTotals, promoValidOn, rateOn } from "./cheques";
+
+const rates = [{ valid_from: "2000-01-01", value_eur: 10 }, { valid_from: "2027-01-01", value_eur: 12 }];
+
+describe("dienstencheque rules", () => {
+  it("1 cheque = 60 minutes", () => {
+    expect(exactCheques(60)).toBe(1);
+    expect(exactCheques(90)).toBe(1.5);
+    expect(chequesDue(60)).toBe(1);
+    expect(chequesDue(61)).toBe(2);
+  });
+  it("cheque is worth €10 in 2026 and €12 from January 2027", () => {
+    expect(rateOn(rates, "2026-12-31")?.value_eur).toBe(10);
+    expect(rateOn(rates, "2027-01-01")?.value_eur).toBe(12);
+    expect(euroValue(60, rateOn(rates, "2026-11-28"))).toBe(10);
+    expect(euroValue(120, rateOn(rates, "2027-02-01"))).toBe(24);
+  });
+  it("applies percent and free-minute promotions without going below zero", () => {
+    expect(discountMinutes(100, { discount_type: "percent", discount_value: 10 })).toBe(10);
+    expect(discountMinutes(30, { discount_type: "minutes", discount_value: 60 })).toBe(30);
+  });
+  it("promotion only counts between its dates", () => {
+    const p = { discount_type: "percent", discount_value: 10, starts_on: "2026-12-01", ends_on: "2026-12-31", active: true };
+    expect(promoValidOn(p, "2026-11-30")).toBe(false);
+    expect(promoValidOn(p, "2026-12-15")).toBe(true);
+  });
+  it("totals an order from item minutes", () => {
+    const t = orderTotals([{ minutes_per_unit: 5, quantity: 10 }, { minutes_per_unit: 12, quantity: 1 }], null);
+    expect(t).toMatchObject({ gross: 62, discount: 0, net: 62, cheques: 2 });
+  });
+  it("75 minutes = 2 cheques and 45 minutes saved as credit", () => {
+    expect(settleCredit(75, 0)).toEqual({ used: 0, remaining: 75, cheques: 2, added: 45 });
+  });
+  it("saved credit is used first on the next order", () => {
+    expect(settleCredit(60, 45)).toEqual({ used: 45, remaining: 15, cheques: 1, added: 45 });
+    expect(settleCredit(30, 45)).toEqual({ used: 30, remaining: 0, cheques: 0, added: 0 });
+  });
+});

@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Prices are stored and computed in minutes; cheques derive from minutes (1 = 60) in src/lib/cheques.ts — keep all pricing math there, covered by cheques.test.ts.
+- Orders snapshot gross/discount/total minutes, credit used/added and cheques_due at save time so tickets stay stable; client credit is derived from orders (client_credits view), never stored separately, to avoid drift.
+- Cheque euro value comes from the cheque_rates table by order date, not hard-coded.
+- UI strings live in src/lib/i18n/<lang>.ts (nl is the source type); client-facing text (tickets, messages, terms, item names) only uses nl/fr/en; es and dar are staff UI only, dar is RTL.
+- Client messages open WhatsApp/SMS/e-mail links and are logged in message_logs; no SMS provider is connected yet.
+- Roles: admin, office, worker in user_roles; first signup becomes admin via handle_new_user trigger.
