@@ -4,9 +4,13 @@ export const MINUTES_PER_CHEQUE = 60;
 export type Promo = { discount_type: string; discount_value: number; starts_on: string; ends_on: string; active: boolean };
 export type Rate = { valid_from: string; value_eur: number };
 
+/** Minutes for one line. Quantity may be a decimal for items counted per kg or m² (e.g. 2.5 kg × 20 min = 50). */
 export function lineMinutes(minutesPerUnit: number, quantity: number) {
-  return Math.max(0, Math.round(minutesPerUnit)) * Math.max(0, Math.round(quantity));
+  return Math.round(Math.max(0, Math.round(minutesPerUnit)) * Math.max(0, Number(quantity) || 0));
 }
+
+export const UNITS = ["piece", "kg", "m2"] as const;
+export type Unit = (typeof UNITS)[number];
 
 export function sumMinutes(items: { minutes_per_unit: number; quantity: number }[]) {
   return items.reduce((s, i) => s + lineMinutes(i.minutes_per_unit, i.quantity), 0);
@@ -81,4 +85,16 @@ export function feesByMethod(orders: { admin_fee_eur: number; payment_method: st
     r.total = Math.round((r.total + v) * 100) / 100;
   }
   return r;
+}
+
+/**
+ * Daily cash closing. Expected cash = cash left in the drawer from the previous closing + cash admin fees of the day.
+ * The admin-chosen float stays at the front; the rest is handed to the boss.
+ */
+export function cashClosing(openingFloat: number, cashIn: number, floatToKeep: number, counted?: number) {
+  const r2 = (n: number) => Math.round(n * 100) / 100;
+  const expected = r2(Math.max(0, openingFloat) + Math.max(0, cashIn));
+  const base = counted === undefined ? expected : Math.max(0, counted);
+  const keep = r2(Math.min(Math.max(0, floatToKeep), base));
+  return { expected, keep, remove: r2(base - keep), difference: counted === undefined ? 0 : r2(base - expected) };
 }

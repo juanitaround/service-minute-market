@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { adminFee, feesByMethod, settleCredit, chequesDue, discountMinutes, euroValue, exactCheques, orderTotals, promoValidOn, rateOn } from "./cheques";
+import { cashClosing, lineMinutes, adminFee, feesByMethod, settleCredit, chequesDue, discountMinutes, euroValue, exactCheques, orderTotals, promoValidOn, rateOn } from "./cheques";
 
 const rates = [{ valid_from: "2000-01-01", value_eur: 10 }, { valid_from: "2027-01-01", value_eur: 12 }];
 
@@ -51,5 +51,14 @@ describe("administrative costs", () => {
       { admin_fee_eur: 1, payment_method: null, status: "received" },
     ]);
     expect(r).toEqual({ bancontact: 3, cash: 2, none: 1, total: 6 });
+  });
+  it("counts kg and m² items with decimal amounts", () => {
+    expect(lineMinutes(20, 2.5)).toBe(50);
+    expect(lineMinutes(30, 1.25)).toBe(38);
+  });
+  it("cash closing: expected = start cash + cash fees, keep the float, hand over the rest", () => {
+    expect(cashClosing(50, 32, 50)).toEqual({ expected: 82, keep: 50, remove: 32, difference: 0 });
+    expect(cashClosing(50, 32, 50, 80)).toEqual({ expected: 82, keep: 50, remove: 30, difference: -2 });
+    expect(cashClosing(0, 20, 50).keep).toBe(20);
   });
 });

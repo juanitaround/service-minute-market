@@ -55,7 +55,7 @@ function Dashboard() {
                 <div className="truncate font-medium">{o.clients?.full_name}</div>
                 <div className="text-xs text-muted-foreground">#{o.ticket_number} · {fmtDate(o.order_date, locale)} · {fmtMinutes(o.total_minutes, t)}</div>
               </div>
-              <StatusBadge status={o.status} />
+              <StatusBadge status={o.status} size="lg" />
             </Link>
           ))}
         </CardContent>

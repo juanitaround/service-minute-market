@@ -75,3 +75,8 @@ export const categoriesQuery = () => queryOptions({
   queryKey: ["categories"],
   queryFn: async () => must(await supabase.from("categories").select("*").order("sort_order").order("name_nl")),
 });
+export type CashClosing = Tables<"cash_closings">;
+export const closingsQuery = () => queryOptions({
+  queryKey: ["cash-closings"],
+  queryFn: async () => must(await supabase.from("cash_closings").select("*").order("day", { ascending: false }).limit(60)),
+});

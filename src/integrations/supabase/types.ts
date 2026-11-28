@@ -26,6 +26,7 @@ export type Database = {
           name_fr: string
           name_nl: string
           sort_order: number
+          unit: string
         }
         Insert: {
           active?: boolean
@@ -38,6 +39,7 @@ export type Database = {
           name_fr?: string
           name_nl: string
           sort_order?: number
+          unit?: string
         }
         Update: {
           active?: boolean
@@ -50,6 +52,7 @@ export type Database = {
           name_fr?: string
           name_nl?: string
           sort_order?: number
+          unit?: string
         }
         Relationships: [
           {
@@ -60,6 +63,48 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      cash_closings: {
+        Row: {
+          cash_in_eur: number
+          closed_by: string | null
+          counted_eur: number
+          created_at: string
+          day: string
+          expected_eur: number
+          float_kept_eur: number
+          id: string
+          notes: string | null
+          opening_float_eur: number
+          removed_eur: number
+        }
+        Insert: {
+          cash_in_eur?: number
+          closed_by?: string | null
+          counted_eur?: number
+          created_at?: string
+          day: string
+          expected_eur?: number
+          float_kept_eur?: number
+          id?: string
+          notes?: string | null
+          opening_float_eur?: number
+          removed_eur?: number
+        }
+        Update: {
+          cash_in_eur?: number
+          closed_by?: string | null
+          counted_eur?: number
+          created_at?: string
+          day?: string
+          expected_eur?: number
+          float_kept_eur?: number
+          id?: string
+          notes?: string | null
+          opening_float_eur?: number
+          removed_eur?: number
+        }
+        Relationships: []
       }
       categories: {
         Row: {
@@ -260,6 +305,7 @@ export type Database = {
       }
       order_items: {
         Row: {
+          amount: number | null
           article_id: string | null
           article_name: string
           created_at: string
@@ -268,8 +314,10 @@ export type Database = {
           minutes_per_unit: number
           order_id: string
           quantity: number
+          unit: string
         }
         Insert: {
+          amount?: number | null
           article_id?: string | null
           article_name: string
           created_at?: string
@@ -278,8 +326,10 @@ export type Database = {
           minutes_per_unit?: number
           order_id: string
           quantity?: number
+          unit?: string
         }
         Update: {
+          amount?: number | null
           article_id?: string | null
           article_name?: string
           created_at?: string
@@ -288,6 +338,7 @@ export type Database = {
           minutes_per_unit?: number
           order_id?: string
           quantity?: number
+          unit?: string
         }
         Relationships: [
           {
@@ -466,6 +517,7 @@ export type Database = {
       settings: {
         Row: {
           admin_fee_per_cheque: number
+          cash_float_eur: number
           company_address: string
           company_email: string
           company_name: string
@@ -478,6 +530,7 @@ export type Database = {
         }
         Insert: {
           admin_fee_per_cheque?: number
+          cash_float_eur?: number
           company_address?: string
           company_email?: string
           company_name?: string
@@ -490,6 +543,7 @@ export type Database = {
         }
         Update: {
           admin_fee_per_cheque?: number
+          cash_float_eur?: number
           company_address?: string
           company_email?: string
           company_name?: string

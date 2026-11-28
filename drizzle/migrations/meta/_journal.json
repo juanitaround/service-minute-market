@@ -29,6 +29,13 @@
       "when": 1795863298446,
       "tag": "0003_article_images_policies",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795864570528,
+      "tag": "0004_units_cash_closing",
+      "breakpoints": true
     }
   ]
 }

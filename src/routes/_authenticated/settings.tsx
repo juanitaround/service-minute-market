@@ -29,12 +29,13 @@ function SettingsPage() {
   const { data: rates } = useSuspenseQuery(ratesQuery());
   const [f, setF] = useState({ company_name: s.company_name, company_address: s.company_address, company_phone: s.company_phone, company_email: s.company_email, terms_nl: s.terms_nl, terms_fr: s.terms_fr, terms_en: s.terms_en });
   const [fee, setFee] = useState(String(s.admin_fee_per_cheque));
+  const [cashFloat, setCashFloat] = useState(String(s.cash_float_eur));
   const [from, setFrom] = useState(today());
   const [value, setValue] = useState("");
   const current = rateOn(rates, today());
 
   async function save() {
-    const r = await supabase.from("settings").update({ ...f, admin_fee_per_cheque: Math.max(0, Number(fee) || 0) }).eq("id", 1);
+    const r = await supabase.from("settings").update({ ...f, admin_fee_per_cheque: Math.max(0, Number(fee) || 0), cash_float_eur: Math.max(0, Number(cashFloat) || 0) }).eq("id", 1);
     if (r.error) { toast.error(t("common.error"), { description: r.error.message }); return; }
     toast.success(t("common.saved"));
     qc.invalidateQueries({ queryKey: ["settings"] });
@@ -84,6 +85,7 @@ function SettingsPage() {
           {field("company_phone", t("common.phone"))}
           {field("company_email", t("common.email"))}
           <div className="space-y-1.5"><Label htmlFor="fee">{t("fee.perCheque")}</Label><Input id="fee" type="number" min={0} step="0.01" value={fee} onChange={(e) => setFee(e.target.value)} /></div>
+          <div className="space-y-1.5"><Label htmlFor="float">{t("cash.float")}</Label><Input id="float" type="number" min={0} step="0.01" value={cashFloat} onChange={(e) => setCashFloat(e.target.value)} /><p className="text-xs text-muted-foreground">{t("cash.floatHint")}</p></div>
         </CardContent>
       </Card>
       <Card>

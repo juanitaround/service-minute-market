@@ -54,7 +54,7 @@ function Ticket() {
         <div>{t("orders.pickupDate")}: {fmtDate(o.pickup_date, loc)}</div>
         <hr className="my-2 border-dashed border-black" />
         {data.items.map((i) => (
-          <div key={i.id} className="flex justify-between gap-2"><span>{i.quantity} × {name(i)}</span><span>{i.line_minutes} min</span></div>
+          <div key={i.id} className="flex justify-between gap-2"><span>{i.unit !== "piece" ? `${Number(i.amount ?? i.quantity)} ${i.unit === "kg" ? "kg" : "m²"}` : i.quantity} × {name(i)}</span><span>{i.line_minutes} min</span></div>
         ))}
         <hr className="my-2 border-dashed border-black" />
         <div className="flex justify-between"><span>{t("order.gross")}</span><span>{o.gross_minutes} min</span></div>

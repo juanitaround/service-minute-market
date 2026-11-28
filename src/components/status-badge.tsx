@@ -11,10 +11,12 @@ const STYLES: Record<OrderStatus, string> = {
   cancelled: "bg-destructive/15 text-destructive",
 };
 
-export function StatusBadge({ status }: { status: OrderStatus }) {
+export function StatusBadge({ status, size }: { status: OrderStatus; size?: "lg" }) {
   const { t } = useT();
-  return <Badge className={cn("border-transparent", STYLES[status])}>{t(`status.${status}`)}</Badge>;
+  return <Badge className={cn("border-transparent", size === "lg" && "px-3 py-1 text-sm font-bold", STYLES[status])}>{t(`status.${status}`)}</Badge>;
 }
+
+export const STATUS_STYLES = STYLES;
 
 export function PageHeader({ title, children }: { title: string; children?: React.ReactNode }) {
   return (

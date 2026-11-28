@@ -64,7 +64,7 @@ function Orders() {
               <span className="font-semibold">{o.cheques_due} {t("units.short")}</span>
               <span className="text-muted-foreground"> · {fmtMinutes(o.total_minutes, t)}</span>
             </div>
-            <StatusBadge status={o.status} />
+            <StatusBadge status={o.status} size="lg" />
           </Link>
         ))}
       </Card>

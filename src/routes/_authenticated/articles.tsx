@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
+import { UNITS } from "@/lib/cheques";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -23,7 +24,7 @@ export const Route = createFileRoute("/_authenticated/articles")({
   component: Articles,
 });
 
-type F = { name_nl: string; name_fr: string; name_en: string; minutes: string; sort_order: string; active: boolean; category_id: string; image_url: string | null };
+type F = { name_nl: string; name_fr: string; name_en: string; minutes: string; sort_order: string; active: boolean; category_id: string; image_url: string | null; unit: string };
 
 function Articles() {
   const { t, lang } = useT();
@@ -44,7 +45,7 @@ function Articles() {
   }
   function openForm(a: Article | null) {
     setEdit(a);
-    setForm(a ? { name_nl: a.name_nl, name_fr: a.name_fr, name_en: a.name_en, minutes: String(a.minutes), sort_order: String(a.sort_order), active: a.active, category_id: a.category_id ?? "none", image_url: a.image_url } : { name_nl: "", name_fr: "", name_en: "", minutes: "5", sort_order: String(articles.length + 1), active: true, category_id: categories[0]?.id ?? "none", image_url: null });
+    setForm(a ? { name_nl: a.name_nl, name_fr: a.name_fr, name_en: a.name_en, minutes: String(a.minutes), sort_order: String(a.sort_order), active: a.active, category_id: a.category_id ?? "none", image_url: a.image_url, unit: a.unit } : { name_nl: "", name_fr: "", name_en: "", minutes: "5", sort_order: String(articles.length + 1), active: true, category_id: categories[0]?.id ?? "none", image_url: null, unit: "piece" });
   }
   async function save(e: FormEvent) {
     e.preventDefault();
@@ -76,7 +77,7 @@ function Articles() {
           <div key={a.id} className="grid grid-cols-[56px_minmax(0,1fr)_auto_auto] items-center gap-3 p-4">
             <ArticleImage path={a.image_url} className="size-14 rounded-md" />
             <div className="min-w-0"><div className={a.active ? "truncate font-medium" : "truncate font-medium text-muted-foreground line-through"}>{articleName(a, lang)}</div><div className="truncate text-xs text-muted-foreground" dir="ltr">{a.name_nl} · {a.name_fr} · {a.name_en}</div></div>
-            <div className="font-semibold tabular-nums">{a.minutes} {t("units.min")}</div>
+            <div className="font-semibold tabular-nums">{a.minutes} {t("units.min")}{a.unit !== "piece" ? ` / ${t(a.unit === "kg" ? "unit.kg" : "unit.m2")}` : ""}</div>
             <div className="flex"><Button size="icon" variant="ghost" aria-label={t("common.edit")} onClick={() => openForm(a)}><Pencil className="size-4" /></Button><Button size="icon" variant="ghost" aria-label={t("common.delete")} onClick={() => remove(a)}><Trash2 className="size-4" /></Button></div>
           </div>
         ))}
@@ -95,6 +96,13 @@ function Articles() {
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5"><Label htmlFor="a-min">{t("articles.minutes")}</Label><Input id="a-min" type="number" min={0} value={form.minutes} onChange={(e) => setForm({ ...form, minutes: e.target.value })} /></div>
                 <div className="space-y-1.5"><Label htmlFor="a-sort">{t("articles.sort")}</Label><Input id="a-sort" type="number" value={form.sort_order} onChange={(e) => setForm({ ...form, sort_order: e.target.value })} /></div>
+              </div>
+              <div className="space-y-1.5">
+                <Label>{t("articles.unit")}</Label>
+                <Select value={form.unit} onValueChange={(v) => setForm({ ...form, unit: v })}>
+                  <SelectTrigger aria-label={t("articles.unit")}><SelectValue /></SelectTrigger>
+                  <SelectContent>{UNITS.map((u) => <SelectItem key={u} value={u}>{t(`unit.${u}`)}</SelectItem>)}</SelectContent>
+                </Select>
               </div>
               <div className="space-y-1.5">
                 <Label>{t("articles.category")}</Label>

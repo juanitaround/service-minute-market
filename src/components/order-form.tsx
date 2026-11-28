@@ -18,7 +18,7 @@ import { articlesQuery, categoriesQuery, clientsQuery, creditsQuery, promotionsQ
 import { adminFee, euroValue, lineMinutes, orderTotals, promoValidOn, rateOn } from "@/lib/cheques";
 import { articleName, fmtDate, fmtEur, fmtMinutes, today } from "@/lib/format";
 
-type Line = { key: string; article_id: string | null; article_name: string; minutes_per_unit: number; quantity: number };
+type Line = { key: string; article_id: string | null; article_name: string; minutes_per_unit: number; quantity: number; unit: string };
 
 export function OrderForm({ order, items, onDone }: { order?: Order; items?: OrderItem[]; onDone?: () => void }) {
   const { t, lang, locale } = useT();
@@ -41,7 +41,7 @@ export function OrderForm({ order, items, onDone }: { order?: Order; items?: Ord
   const [promoId, setPromoId] = useState(order?.promotion_id ?? "none");
   const [notes, setNotes] = useState(order?.notes ?? "");
   const [lines, setLines] = useState<Line[]>(
-    (items ?? []).map((i) => ({ key: i.id, article_id: i.article_id, article_name: i.article_name, minutes_per_unit: i.minutes_per_unit, quantity: i.quantity })),
+    (items ?? []).map((i) => ({ key: i.id, article_id: i.article_id, article_name: i.article_name, minutes_per_unit: i.minutes_per_unit, quantity: i.amount != null ? Number(i.amount) : i.quantity, unit: i.unit })),
   );
   const [customName, setCustomName] = useState("");
   const [customMin, setCustomMin] = useState("");
@@ -62,13 +62,13 @@ export function OrderForm({ order, items, onDone }: { order?: Order; items?: Ord
     setLines((ls) => {
       const ex = ls.find((l) => l.article_id === a.id);
       if (ex) return ls.map((l) => (l === ex ? { ...l, quantity: l.quantity + 1 } : l));
-      return [...ls, { key: crypto.randomUUID(), article_id: a.id, article_name: a.name_nl, minutes_per_unit: a.minutes, quantity: 1 }];
+      return [...ls, { key: crypto.randomUUID(), article_id: a.id, article_name: a.name_nl, minutes_per_unit: a.minutes, quantity: 1, unit: a.unit }];
     });
   }
   function addCustom() {
     const m = parseInt(customMin, 10);
     if (!customName.trim() || !(m >= 0)) return;
-    setLines((ls) => [...ls, { key: crypto.randomUUID(), article_id: null, article_name: customName.trim(), minutes_per_unit: m, quantity: 1 }]);
+    setLines((ls) => [...ls, { key: crypto.randomUUID(), article_id: null, article_name: customName.trim(), minutes_per_unit: m, quantity: 1, unit: "piece" }]);
     setCustomName(""); setCustomMin("");
   }
   const update = (key: string, patch: Partial<Line>) => setLines((ls) => ls.map((l) => (l.key === key ? { ...l, ...patch } : l)));
@@ -79,7 +79,6 @@ export function OrderForm({ order, items, onDone }: { order?: Order; items?: Ord
 
   async function save() {
     if (!clientId) { toast.error(t("order.selectClient")); return; }
-    if (lines.length === 0) { toast.error(t("order.noItems")); return; }
     setBusy(true);
     const row = {
       client_id: clientId, order_date: orderDate, pickup_date: pickupDate || null, voucher_type: voucherType,
@@ -101,11 +100,13 @@ export function OrderForm({ order, items, onDone }: { order?: Order; items?: Ord
         if (r.error) throw r.error;
         id = r.data.id;
       }
-      const ins = await supabase.from("order_items").insert(lines.map((l) => ({
-        order_id: id!, article_id: l.article_id, article_name: l.article_name,
-        minutes_per_unit: l.minutes_per_unit, quantity: l.quantity, line_minutes: lineMinutes(l.minutes_per_unit, l.quantity),
-      })));
-      if (ins.error) throw ins.error;
+      if (lines.length > 0) {
+        const ins = await supabase.from("order_items").insert(lines.map((l) => ({
+          order_id: id!, article_id: l.article_id, article_name: l.article_name, unit: l.unit, amount: l.quantity,
+          minutes_per_unit: l.minutes_per_unit, quantity: Math.max(1, Math.round(l.quantity)), line_minutes: lineMinutes(l.minutes_per_unit, l.quantity),
+        })));
+        if (ins.error) throw ins.error;
+      }
       await qc.invalidateQueries({ queryKey: ["orders"] });
       await qc.invalidateQueries({ queryKey: ["credits"] });
       await qc.invalidateQueries({ queryKey: ["order", id] });
@@ -135,8 +136,9 @@ export function OrderForm({ order, items, onDone }: { order?: Order; items?: Ord
         </CardContent>
       </Card>
 
-      <div className="grid gap-4 lg:grid-cols-5">
-        <div className="space-y-4 lg:col-span-3 min-w-0">
+      {!order && <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">{t("order.itemsLater")}</p>}
+      <div className={order ? "grid gap-4 lg:grid-cols-5" : "mx-auto max-w-2xl"}>
+        {order && <div className="space-y-4 lg:col-span-3 min-w-0">
           <Card>
             <CardContent className="space-y-4 p-3 md:p-4">
               <Tabs value={cat} onValueChange={setCat}>
@@ -152,7 +154,7 @@ export function OrderForm({ order, items, onDone }: { order?: Order; items?: Ord
                     <ArticleImage path={a.image_url} className="aspect-square w-full" />
                     <div className="p-2">
                       <div className="line-clamp-2 text-sm font-semibold md:text-base">{articleName(a, lang)}</div>
-                      <div className="text-xs text-muted-foreground">{a.minutes} {t("units.min")}</div>
+                      <div className="text-xs text-muted-foreground">{a.minutes} {t("units.min")}{a.unit !== "piece" ? ` / ${t(`unit.${a.unit === "kg" ? "kg" : "m2"}`)}` : ""}</div>
                     </div>
                   </button>
                 ))}
@@ -164,11 +166,11 @@ export function OrderForm({ order, items, onDone }: { order?: Order; items?: Ord
               </div>
             </CardContent>
           </Card>
-        </div>
+        </div>}
 
-        <div className="space-y-3 lg:col-span-2">
-          <Card>
-            <CardHeader className="py-3"><CardTitle className="flex items-center justify-between text-base">{t("order.cart")}<span className="rounded-full bg-secondary px-2 text-sm">{lines.reduce((n, l) => n + l.quantity, 0)}</span></CardTitle></CardHeader>
+        <div className={order ? "space-y-3 lg:col-span-2" : "space-y-3"}>
+          {order && <Card>
+            <CardHeader className="py-3"><CardTitle className="flex items-center justify-between text-base">{t("order.cart")}<span className="rounded-full bg-secondary px-2 text-sm">{lines.length}</span></CardTitle></CardHeader>
             <CardContent className="max-h-[55vh] space-y-2 overflow-y-auto p-3">
               {lines.length === 0 && <p className="py-6 text-center text-sm text-muted-foreground">{t("order.cartEmpty")}</p>}
               {lines.map((l) => {
@@ -180,20 +182,26 @@ export function OrderForm({ order, items, onDone }: { order?: Order; items?: Ord
                       <div className="truncate font-medium">{displayName(l)}</div>
                       <div className="flex items-center gap-1 text-xs text-muted-foreground">
                         <Input type="number" min={0} aria-label={t("order.minPerUnit")} className="h-7 w-16 px-2 text-xs" value={l.minutes_per_unit} onChange={(e) => update(l.key, { minutes_per_unit: Math.max(0, parseInt(e.target.value, 10) || 0) })} />
-                        {t("units.min")} · {fmtMinutes(lineMinutes(l.minutes_per_unit, l.quantity), t)}
+                        {t("units.min")}{l.unit !== "piece" ? `/${t(`unit.${l.unit === "kg" ? "kg" : "m2"}`)}` : ""} · {fmtMinutes(lineMinutes(l.minutes_per_unit, l.quantity), t)}
                       </div>
                     </div>
-                    <div className="flex items-center gap-1">
+                    {l.unit !== "piece" ? (
+                      <div className="flex items-center gap-1">
+                        <Input type="number" min={0} step="0.1" inputMode="decimal" aria-label={t("articles.unit")} className="h-8 w-20" value={l.quantity} onChange={(e) => update(l.key, { quantity: Math.max(0, Number(e.target.value.replace(",", ".")) || 0) })} />
+                        <span className="text-sm">{t(`unit.${l.unit === "kg" ? "kg" : "m2"}`)}</span>
+                        <Button type="button" size="icon" variant="ghost" className="size-8" aria-label={t("common.delete")} onClick={() => setLines((ls) => ls.filter((x) => x.key !== l.key))}><Trash2 className="size-4" /></Button>
+                      </div>
+                    ) : <div className="flex items-center gap-1">
                       <Button type="button" size="icon" variant="outline" className="size-8" aria-label="-" onClick={() => l.quantity > 1 ? update(l.key, { quantity: l.quantity - 1 }) : setLines((ls) => ls.filter((x) => x.key !== l.key))}><Minus className="size-3" /></Button>
                       <span className="w-6 text-center font-medium tabular-nums">{l.quantity}</span>
                       <Button type="button" size="icon" variant="outline" className="size-8" aria-label="+" onClick={() => update(l.key, { quantity: l.quantity + 1 })}><Plus className="size-3" /></Button>
                       <Button type="button" size="icon" variant="ghost" className="size-8" aria-label={t("common.delete")} onClick={() => setLines((ls) => ls.filter((x) => x.key !== l.key))}><Trash2 className="size-4" /></Button>
-                    </div>
+                    </div>}
                   </div>
                 );
               })}
             </CardContent>
-          </Card>
+          </Card>}
 
           <Card>
             <CardContent className="grid gap-3 p-3 sm:grid-cols-2">
@@ -225,6 +233,7 @@ export function OrderForm({ order, items, onDone }: { order?: Order; items?: Ord
 
           <Card className="border-primary/30">
             <CardContent className="space-y-3 pt-6">
+              {order && (<>
               <Row label={t("order.gross")} value={fmtMinutes(totals.gross, t)} />
               {totals.discount > 0 && <Row label={t("order.discount")} value={`− ${fmtMinutes(totals.discount, t)}`} />}
               {totals.creditUsed > 0 && <Row label={t("credit.used")} value={`− ${fmtMinutes(totals.creditUsed, t)}`} />}
@@ -249,6 +258,7 @@ export function OrderForm({ order, items, onDone }: { order?: Order; items?: Ord
                   ))}
                 </div>
               </div>
+              </>)}
               <Button className="h-12 w-full text-base" onClick={save} disabled={busy}>{order ? t("common.save") : t("order.create")}</Button>
               {onDone && <Button variant="outline" className="w-full" onClick={onDone}>{t("common.cancel")}</Button>}
             </CardContent>

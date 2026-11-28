@@ -1,7 +1,7 @@
 import { createFileRoute, Link, Outlet, redirect, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, type ReactNode } from "react";
-import { ClipboardList, Hammer, LayoutDashboard, Euro, Upload, LogOut, Megaphone, Menu, MessageSquare, Package, Plus, Settings, UserCog, Users } from "lucide-react";
+import { ClipboardList, Hammer, LayoutDashboard, Euro, Upload, LogOut, Megaphone, Menu, MessageSquare, Package, Plus, Settings, UserCog, Users, Wallet } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
@@ -27,6 +27,7 @@ const NAV: Nav[] = [
   { to: "/workshop", icon: Hammer, label: "nav.workshop" },
   { to: "/clients", icon: Users, label: "nav.clients", roles: ["admin", "office"] },
   { to: "/fees", icon: Euro, label: "nav.fees", roles: ["admin", "office"] },
+  { to: "/cash", icon: Wallet, label: "nav.cash", roles: ["admin", "office"] },
   { to: "/import", icon: Upload, label: "nav.import", roles: ["admin", "office"] },
   { to: "/promotions", icon: Megaphone, label: "nav.promotions", roles: ["admin", "office"] },
   { to: "/messages", icon: MessageSquare, label: "nav.messages", roles: ["admin", "office"] },

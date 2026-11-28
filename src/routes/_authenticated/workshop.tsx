@@ -45,7 +45,7 @@ function Workshop() {
                   <div className="font-display text-2xl font-bold">#{o.ticket_number}</div>
                   <div className="truncate text-sm">{o.clients?.full_name}</div>
                 </Link>
-                <StatusBadge status={o.status} />
+                <StatusBadge status={o.status} size="lg" />
               </div>
               <div className="text-sm text-muted-foreground">{t("orders.pickupDate")}: {fmtDate(o.pickup_date, locale)} · {fmtMinutes(o.total_minutes, t)}</div>
               {o.status === "received"

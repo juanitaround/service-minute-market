@@ -1,7 +1,7 @@
 import { createFileRoute, Link, notFound, useNavigate, type ErrorComponentProps } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { MessageSquare, Pencil, Printer, Trash2 } from "lucide-react";
+import { Check, ListChecks, MessageSquare, Pencil, Printer, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -9,10 +9,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { OrderForm } from "@/components/order-form";
 import { SendMessageDialog } from "@/components/send-message-dialog";
-import { PageHeader, StatusBadge } from "@/components/status-badge";
+import { PageHeader, STATUS_STYLES } from "@/components/status-badge";
+import { cn } from "@/lib/utils";
 import { useRoleFlags } from "@/hooks/use-auth";
 import { useT } from "@/lib/i18n";
 import { articlesQuery, categoriesQuery, settingsQuery, clientsQuery, creditsQuery, orderQuery, promotionsQuery, ratesQuery } from "@/lib/queries";
@@ -84,18 +84,23 @@ function OrderPage() {
         {isOffice && client && <Button onClick={() => setMsgOpen(true)}><MessageSquare className="size-4" />{t("order.sendMessage")}</Button>}
       </PageHeader>
 
+      <div data-testid="order-status" className={cn("mb-6 rounded-2xl p-5 md:p-6", STATUS_STYLES[order.status])}>
+        <div className="text-xs font-semibold uppercase tracking-widest opacity-80">{t("order.statusNow")}</div>
+        <div className="font-display text-4xl font-bold md:text-5xl">{t(`status.${order.status}`)}</div>
+        <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-5">
+          {STATUSES.map((s) => (
+            <Button key={s} type="button" variant={order.status === s ? "default" : "outline"} className={order.status === s ? "h-11" : "h-11 bg-background/80"} onClick={() => order.status !== s && patch({ status: s })}>
+              {order.status === s && <Check className="size-4" />}{t(`status.${s}`)}
+            </Button>
+          ))}
+        </div>
+      </div>
+
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0 space-y-6">
           <Card>
             <CardContent className="grid gap-4 pt-6 sm:grid-cols-2">
               <Info label={t("orders.client")} value={client?.full_name ?? "—"} sub={[client?.phone, client?.email].filter(Boolean).join(" · ")} />
-              <div className="space-y-1.5">
-                <Label>{t("orders.status")}</Label>
-                <Select value={order.status} onValueChange={(v) => patch({ status: v as OrderStatus })}>
-                  <SelectTrigger aria-label={t("orders.status")}><SelectValue /></SelectTrigger>
-                  <SelectContent>{STATUSES.map((s) => <SelectItem key={s} value={s}>{t(`status.${s}`)}</SelectItem>)}</SelectContent>
-                </Select>
-              </div>
               <Info label={t("orders.orderDate")} value={fmtDate(order.order_date, locale)} />
               <Info label={t("orders.pickupDate")} value={fmtDate(order.pickup_date, locale)} />
               <Info label={t("order.voucherType")} value={t(order.voucher_type === "paper" ? "voucher.paper" : "voucher.electronic")} />
@@ -104,11 +109,12 @@ function OrderPage() {
             </CardContent>
           </Card>
           <Card>
-            <CardHeader><CardTitle className="text-lg">{t("order.items")}</CardTitle></CardHeader>
+            <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0"><CardTitle className="text-lg">{t("order.items")}</CardTitle>{isOffice && <Button size="sm" onClick={() => setEditing(true)}><ListChecks className="size-4" />{t("order.countItems")}</Button>}</CardHeader>
             <CardContent className="divide-y p-0">
+              {data.items.length === 0 && <p className="px-6 pb-4 text-sm text-muted-foreground">{t("order.noItemsYet")} {t("order.itemsLater")}</p>}
               {data.items.map((i) => (
                 <div key={i.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 px-6 py-3">
-                  <div className="min-w-0"><div className="truncate font-medium">{i.quantity} × {i.article_name}</div><div className="text-xs text-muted-foreground">{i.minutes_per_unit} {t("units.min")}</div></div>
+                  <div className="min-w-0"><div className="truncate font-medium">{i.unit !== "piece" ? `${Number(i.amount ?? i.quantity)} ${t(i.unit === "kg" ? "unit.kg" : "unit.m2")}` : i.quantity} × {i.article_name}</div><div className="text-xs text-muted-foreground">{i.minutes_per_unit} {t("units.min")}{i.unit !== "piece" ? ` / ${t(i.unit === "kg" ? "unit.kg" : "unit.m2")}` : ""}</div></div>
                   <div className="tabular-nums">{fmtMinutes(i.line_minutes, t)}</div>
                 </div>
               ))}
@@ -167,7 +173,6 @@ function OrderPage() {
                   <Label htmlFor="paid">{order.paid ? t("order.paid") : t("order.unpaid")}</Label>
                   <Switch id="paid" checked={order.paid} onCheckedChange={(v) => patch({ paid: v })} />
                 </div>
-                <StatusBadge status={order.status} />
               </CardContent>
             </Card>
           )}

@@ -40,3 +40,6 @@ use the editor.
 - Admin fee (euro per cheque, settings.admin_fee_per_cheque) is snapshotted on orders.admin_fee_eur with payment_method; daily totals use feesByMethod in cheques.ts.
 - Client starting credit is clients.opening_credit_minutes, added inside the client_credits view so credit stays derived.
 - Client list import maps loose nl/fr/en headers in src/lib/client-import.ts (tested); xlsx is dynamic-imported in the browser only.
+- Items are counted at pickup: new orders save without items; items/totals are entered via the order's edit ("count items") view.
+- Articles have unit piece/kg/m2; order_items.amount holds the exact (decimal) amount, quantity stays a rounded integer for old code.
+- Daily cash closing lives in cash_closings; expected = previous closing's float kept + day's cash admin fees; math in cashClosing() in cheques.ts; float target is settings.cash_float_eur (admin).

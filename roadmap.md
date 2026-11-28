@@ -7,3 +7,4 @@
 - [x] Orders CSV export
 - [x] Admin fee €1/cheque, daily totals per payment method (Bancontact QR / cash)
 - [x] Import page for client lists (Excel/CSV) with credit
+- [x] Orders without items at intake, big status panel, kg/m² articles, daily cash closing
