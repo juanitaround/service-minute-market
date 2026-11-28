@@ -80,3 +80,8 @@ export const closingsQuery = () => queryOptions({
   queryKey: ["cash-closings"],
   queryFn: async () => must(await supabase.from("cash_closings").select("*").order("day", { ascending: false }).limit(60)),
 });
+export type TeamMember = Tables<"team_members">;
+export const teamMembersQuery = () => queryOptions({
+  queryKey: ["team-members"],
+  queryFn: async () => must(await supabase.from("team_members").select("*").order("sort_order").order("full_name")),
+});

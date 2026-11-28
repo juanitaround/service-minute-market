@@ -9,20 +9,21 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { OrderForm } from "@/components/order-form";
 import { SendMessageDialog } from "@/components/send-message-dialog";
 import { PageHeader, STATUS_STYLES } from "@/components/status-badge";
 import { cn } from "@/lib/utils";
 import { useRoleFlags } from "@/hooks/use-auth";
 import { useT } from "@/lib/i18n";
-import { articlesQuery, categoriesQuery, settingsQuery, clientsQuery, creditsQuery, orderQuery, promotionsQuery, ratesQuery } from "@/lib/queries";
+import { articlesQuery, categoriesQuery, settingsQuery, clientsQuery, creditsQuery, orderQuery, promotionsQuery, ratesQuery, teamMembersQuery } from "@/lib/queries";
 import { euroValue, exactCheques, rateOn } from "@/lib/cheques";
 import { STATUSES, fmtDate, fmtEur, fmtMinutes, type OrderStatus } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/orders/$id")({
   head: () => ({ meta: [{ title: "Bestelling — T.C Services portal" }, { name: "description", content: "Bestelling bekijken en bewerken." }, { property: "og:title", content: "Bestelling — T.C Services portal" }, { property: "og:description", content: "Bestelling bekijken en bewerken." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   loader: async ({ context: { queryClient: qc }, params }) => {
-    const [d] = await Promise.all([qc.ensureQueryData(orderQuery(params.id)), qc.ensureQueryData(ratesQuery()), qc.ensureQueryData(promotionsQuery()), qc.ensureQueryData(clientsQuery()), qc.ensureQueryData(articlesQuery()), qc.ensureQueryData(creditsQuery()), qc.ensureQueryData(categoriesQuery()), qc.ensureQueryData(settingsQuery())]);
+    const [d] = await Promise.all([qc.ensureQueryData(orderQuery(params.id)), qc.ensureQueryData(ratesQuery()), qc.ensureQueryData(promotionsQuery()), qc.ensureQueryData(clientsQuery()), qc.ensureQueryData(articlesQuery()), qc.ensureQueryData(creditsQuery()), qc.ensureQueryData(categoriesQuery()), qc.ensureQueryData(settingsQuery()), qc.ensureQueryData(teamMembersQuery())]);
     if (!d.order) throw notFound();
   },
   component: OrderPage,
@@ -39,6 +40,7 @@ function OrderPage() {
   const { data } = useSuspenseQuery(orderQuery(id));
   const { data: rates } = useSuspenseQuery(ratesQuery());
   const { data: promos } = useSuspenseQuery(promotionsQuery());
+  const { data: members } = useSuspenseQuery(teamMembersQuery());
   const order = data.order!;
   const client = order.clients;
   const [editing, setEditing] = useState(false);
@@ -50,7 +52,7 @@ function OrderPage() {
   const promo = promos.find((p) => p.id === order.promotion_id);
   const due = order.cheques_due;
 
-  async function patch(p: { status?: OrderStatus; paid?: boolean; cheques_received?: number; payment_method?: string | null }) {
+  async function patch(p: { status?: OrderStatus; paid?: boolean; cheques_received?: number; payment_method?: string | null; worked_by?: string | null }) {
     const r = await supabase.from("orders").update(p).eq("id", id);
     if (r.error) { toast.error(t("common.error"), { description: r.error.message }); return; }
     toast.success(t("order.updated"));
@@ -80,7 +82,8 @@ function OrderPage() {
     <div>
       <PageHeader title={`#${order.ticket_number}`}>
         {isOffice && <Button variant="outline" onClick={() => setEditing(true)}><Pencil className="size-4" />{t("common.edit")}</Button>}
-        <Button variant="outline" asChild><Link to="/ticket/$id" params={{ id }}><Printer className="size-4" />{t("order.printTicket")}</Link></Button>
+        <Button variant="outline" asChild><Link to="/ticket/$id" params={{ id }} search={{ type: "intake" }}><Printer className="size-4" />{t("ticket.intake")}</Link></Button>
+        <Button variant="outline" asChild><Link to="/ticket/$id" params={{ id }} search={{ type: "receipt" }}><Printer className="size-4" />{t("ticket.receipt")}</Link></Button>
         {isOffice && client && <Button onClick={() => setMsgOpen(true)}><MessageSquare className="size-4" />{t("order.sendMessage")}</Button>}
       </PageHeader>
 
@@ -101,6 +104,16 @@ function OrderPage() {
           <Card>
             <CardContent className="grid gap-4 pt-6 sm:grid-cols-2">
               <Info label={t("orders.client")} value={client?.full_name ?? "—"} sub={[client?.phone, client?.email].filter(Boolean).join(" · ")} />
+              <div className="space-y-1.5">
+                <Label>{t("team.workedBy")}</Label>
+                <Select value={order.worked_by ?? "none"} onValueChange={(v) => patch({ worked_by: v === "none" ? null : v })}>
+                  <SelectTrigger aria-label={t("team.workedBy")}><SelectValue placeholder={t("team.pickMember")} /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">{t("stats.unassigned")}</SelectItem>
+                    {members.filter((m) => m.active || m.id === order.worked_by).map((m) => <SelectItem key={m.id} value={m.id}>{m.full_name}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
               <Info label={t("orders.orderDate")} value={fmtDate(order.order_date, locale)} />
               <Info label={t("orders.pickupDate")} value={fmtDate(order.pickup_date, locale)} />
               <Info label={t("order.voucherType")} value={t(order.voucher_type === "paper" ? "voucher.paper" : "voucher.electronic")} />

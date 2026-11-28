@@ -68,6 +68,7 @@ export type Database = {
         Row: {
           cash_in_eur: number
           closed_by: string | null
+          closed_by_member: string | null
           counted_eur: number
           created_at: string
           day: string
@@ -81,6 +82,7 @@ export type Database = {
         Insert: {
           cash_in_eur?: number
           closed_by?: string | null
+          closed_by_member?: string | null
           counted_eur?: number
           created_at?: string
           day: string
@@ -94,6 +96,7 @@ export type Database = {
         Update: {
           cash_in_eur?: number
           closed_by?: string | null
+          closed_by_member?: string | null
           counted_eur?: number
           created_at?: string
           day?: string
@@ -104,7 +107,15 @@ export type Database = {
           opening_float_eur?: number
           removed_eur?: number
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "cash_closings_closed_by_member_fkey"
+            columns: ["closed_by_member"]
+            isOneToOne: false
+            referencedRelation: "team_members"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       categories: {
         Row: {
@@ -381,6 +392,7 @@ export type Database = {
           total_minutes: number
           updated_at: string
           voucher_type: string
+          worked_by: string | null
         }
         Insert: {
           admin_fee_eur?: number
@@ -405,6 +417,7 @@ export type Database = {
           total_minutes?: number
           updated_at?: string
           voucher_type?: string
+          worked_by?: string | null
         }
         Update: {
           admin_fee_eur?: number
@@ -429,6 +442,7 @@ export type Database = {
           total_minutes?: number
           updated_at?: string
           voucher_type?: string
+          worked_by?: string | null
         }
         Relationships: [
           {
@@ -450,6 +464,13 @@ export type Database = {
             columns: ["promotion_id"]
             isOneToOne: false
             referencedRelation: "promotions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_worked_by_fkey"
+            columns: ["worked_by"]
+            isOneToOne: false
+            referencedRelation: "team_members"
             referencedColumns: ["id"]
           },
         ]
@@ -516,43 +537,103 @@ export type Database = {
       }
       settings: {
         Row: {
+          accent_color: string
           admin_fee_per_cheque: number
+          brand_color: string
           cash_float_eur: number
           company_address: string
           company_email: string
           company_name: string
           company_phone: string
           id: number
+          logo_path: string | null
           terms_en: string
           terms_fr: string
           terms_nl: string
+          ticket_footer_en: string
+          ticket_footer_fr: string
+          ticket_footer_nl: string
+          ticket_header: string
+          ticket_show_client: boolean
+          ticket_show_logo: boolean
+          ticket_show_qr: boolean
+          ticket_show_terms: boolean
           updated_at: string
+          vat_number: string
         }
         Insert: {
+          accent_color?: string
           admin_fee_per_cheque?: number
+          brand_color?: string
           cash_float_eur?: number
           company_address?: string
           company_email?: string
           company_name?: string
           company_phone?: string
           id?: number
+          logo_path?: string | null
           terms_en?: string
           terms_fr?: string
           terms_nl?: string
+          ticket_footer_en?: string
+          ticket_footer_fr?: string
+          ticket_footer_nl?: string
+          ticket_header?: string
+          ticket_show_client?: boolean
+          ticket_show_logo?: boolean
+          ticket_show_qr?: boolean
+          ticket_show_terms?: boolean
           updated_at?: string
+          vat_number?: string
         }
         Update: {
+          accent_color?: string
           admin_fee_per_cheque?: number
+          brand_color?: string
           cash_float_eur?: number
           company_address?: string
           company_email?: string
           company_name?: string
           company_phone?: string
           id?: number
+          logo_path?: string | null
           terms_en?: string
           terms_fr?: string
           terms_nl?: string
+          ticket_footer_en?: string
+          ticket_footer_fr?: string
+          ticket_footer_nl?: string
+          ticket_header?: string
+          ticket_show_client?: boolean
+          ticket_show_logo?: boolean
+          ticket_show_qr?: boolean
+          ticket_show_terms?: boolean
           updated_at?: string
+          vat_number?: string
+        }
+        Relationships: []
+      }
+      team_members: {
+        Row: {
+          active: boolean
+          created_at: string
+          full_name: string
+          id: string
+          sort_order: number
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          full_name: string
+          id?: string
+          sort_order?: number
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          full_name?: string
+          id?: string
+          sort_order?: number
         }
         Relationships: []
       }

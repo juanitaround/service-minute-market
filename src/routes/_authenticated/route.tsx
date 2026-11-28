@@ -1,12 +1,14 @@
 import { createFileRoute, Link, Outlet, redirect, useNavigate, useRouterState } from "@tanstack/react-router";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, type ReactNode } from "react";
-import { ClipboardList, Hammer, LayoutDashboard, Euro, Upload, LogOut, Megaphone, Menu, MessageSquare, Package, Plus, Settings, UserCog, Users, Wallet } from "lucide-react";
+import { ClipboardList, Hammer, LayoutDashboard, Euro, Upload, LogOut, Megaphone, Menu, MessageSquare, Package, Plus, Settings, UserCog, Users, Wallet, BarChart3, Palette, Contact } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { LanguageSwitcher } from "@/components/language-switcher";
-import { BrandMark } from "@/components/brand";
+import { BrandLogo } from "@/components/brand-logo";
+import { settingsQuery } from "@/lib/queries";
+import { applyBrandColors } from "@/lib/branding";
 import { useRoleFlags, type AppRole } from "@/hooks/use-auth";
 import { useT, type TKey } from "@/lib/i18n";
 
@@ -28,12 +30,15 @@ const NAV: Nav[] = [
   { to: "/clients", icon: Users, label: "nav.clients", roles: ["admin", "office"] },
   { to: "/fees", icon: Euro, label: "nav.fees", roles: ["admin", "office"] },
   { to: "/cash", icon: Wallet, label: "nav.cash", roles: ["admin", "office"] },
+  { to: "/stats", icon: BarChart3, label: "nav.stats", roles: ["admin", "office"] },
   { to: "/import", icon: Upload, label: "nav.import", roles: ["admin", "office"] },
   { to: "/promotions", icon: Megaphone, label: "nav.promotions", roles: ["admin", "office"] },
   { to: "/messages", icon: MessageSquare, label: "nav.messages", roles: ["admin", "office"] },
   { to: "/articles", icon: Package, label: "nav.articles", roles: ["admin"] },
   { to: "/settings", icon: Settings, label: "nav.settings", roles: ["admin"] },
-  { to: "/team", icon: UserCog, label: "nav.team", roles: ["admin"] },
+  { to: "/appearance", icon: Palette, label: "nav.appearance", roles: ["admin"] },
+  { to: "/team", icon: Contact, label: "nav.team", roles: ["admin", "office"] },
+  { to: "/users", icon: UserCog, label: "nav.users", roles: ["admin"] },
 ];
 
 function Layout() {
@@ -45,6 +50,8 @@ function Layout() {
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [pathname]);
+  const { data: settings } = useQuery({ ...settingsQuery(), enabled: isStaff });
+  useEffect(() => { if (settings) applyBrandColors(settings.brand_color, settings.accent_color); }, [settings]);
 
   if (pathname.startsWith("/ticket/")) return <Outlet />;
 
@@ -61,7 +68,7 @@ function Layout() {
   const side = (
     <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
       <div className="flex items-center gap-3 p-5">
-        <BrandMark />
+        <BrandLogo path={settings?.logo_path} />
         <div className="min-w-0">
           <div className="font-display font-bold leading-tight truncate">{t("app.name")}</div>
           <div className="text-xs text-sidebar-foreground/60">{t("app.tagline")}</div>
@@ -104,7 +111,7 @@ function Layout() {
       <main className="flex min-w-0 flex-1 flex-col">
         <header className="no-print sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-background/95 px-3 backdrop-blur lg:hidden">
           <Button variant="ghost" size="icon" aria-label={t("nav.menu")} onClick={() => setOpen(true)}><Menu className="size-5" /></Button>
-          <BrandMark className="size-8" />
+          <BrandLogo path={settings?.logo_path} className="size-8" />
           <span className="min-w-0 truncate font-display font-bold">{t("app.name")}</span>
           <div className="ms-auto flex items-center gap-1">
             <LanguageSwitcher />

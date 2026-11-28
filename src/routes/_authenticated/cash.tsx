@@ -11,13 +11,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { PageHeader } from "@/components/status-badge";
 import { useRoleFlags } from "@/hooks/use-auth";
 import { useT } from "@/lib/i18n";
-import { closingsQuery, ordersQuery, settingsQuery } from "@/lib/queries";
+import { closingsQuery, ordersQuery, settingsQuery, teamMembersQuery } from "@/lib/queries";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cashClosing, feesByMethod } from "@/lib/cheques";
 import { fmtDate, fmtEur, today } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/cash")({
   head: () => ({ meta: [{ title: "Kassa afsluiten — T.C Services portal" }, { name: "description", content: "Dagelijkse kassa-afsluiting van de cash administratiekosten." }, { property: "og:title", content: "Kassa afsluiten — T.C Services portal" }, { property: "og:description", content: "Dagelijkse kassa-afsluiting." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
-  loader: ({ context: { queryClient: qc } }) => Promise.all([qc.ensureQueryData(ordersQuery()), qc.ensureQueryData(settingsQuery()), qc.ensureQueryData(closingsQuery())]),
+  loader: ({ context: { queryClient: qc } }) => Promise.all([qc.ensureQueryData(ordersQuery()), qc.ensureQueryData(settingsQuery()), qc.ensureQueryData(closingsQuery()), qc.ensureQueryData(teamMembersQuery())]),
   component: CashPage,
   errorComponent: ({ error }: ErrorComponentProps) => <p className="text-destructive">{error instanceof Error ? error.message : "Error"}</p>,
   notFoundComponent: () => <p className="text-muted-foreground">404</p>,
@@ -34,6 +35,8 @@ function CashPage() {
   const [counted, setCounted] = useState("");
   const [notes, setNotes] = useState("");
   const [busy, setBusy] = useState(false);
+  const { data: members } = useSuspenseQuery(teamMembersQuery());
+  const [member, setMember] = useState("");
 
   const existing = closings.find((c) => c.day === day);
   const previous = closings.find((c) => c.day < day);
@@ -45,9 +48,10 @@ function CashPage() {
   const eur = (n: number) => fmtEur(n, locale);
 
   async function close() {
+    if (!member) { toast.error(t("team.pickMember")); return; }
     setBusy(true);
     const { data: u } = await supabase.auth.getUser();
-    const row = { day, opening_float_eur: opening, cash_in_eur: cashIn, expected_eur: c.expected, counted_eur: countedNum ?? c.expected, float_kept_eur: c.keep, removed_eur: c.remove, notes: notes || null, closed_by: u.user?.id ?? null };
+    const row = { day, opening_float_eur: opening, cash_in_eur: cashIn, expected_eur: c.expected, counted_eur: countedNum ?? c.expected, float_kept_eur: c.keep, removed_eur: c.remove, notes: notes || null, closed_by: u.user?.id ?? null, closed_by_member: member };
     const r = existing ? await supabase.from("cash_closings").update(row).eq("id", existing.id) : await supabase.from("cash_closings").insert(row);
     setBusy(false);
     if (r.error) { toast.error(t("common.error"), { description: r.error.message }); return; }
@@ -78,6 +82,7 @@ function CashPage() {
               <Box label={t("cash.keep")} v={Number(existing.float_kept_eur)} />
               <Box label={t("cash.remove")} v={Number(existing.removed_eur)} strong />
             </div>
+            {existing.closed_by_member && <p className="text-sm">{t("team.closedBy")}: <span className="font-medium">{members.find((m) => m.id === existing.closed_by_member)?.full_name ?? "—"}</span></p>}
             {existing.notes && <p className="text-sm text-muted-foreground">{existing.notes}</p>}
           </CardContent>
         </Card>
@@ -101,6 +106,13 @@ function CashPage() {
               <Box label={t("cash.keep")} v={c.keep} />
               <Box label={t("cash.remove")} v={c.remove} strong />
             </div>
+            <div className="space-y-1.5">
+              <Label>{t("team.closedBy")}</Label>
+              <Select value={member} onValueChange={setMember}>
+                <SelectTrigger aria-label={t("team.closedBy")} className="h-12"><SelectValue placeholder={t("team.pickMember")} /></SelectTrigger>
+                <SelectContent>{members.filter((m) => m.active).map((m) => <SelectItem key={m.id} value={m.id}>{m.full_name}</SelectItem>)}</SelectContent>
+              </Select>
+            </div>
             <Button className="h-12 w-full text-base" onClick={close} disabled={busy}>{t("cash.close")}</Button>
           </CardContent>
         </Card>
@@ -109,7 +121,7 @@ function CashPage() {
         <CardHeader><CardTitle className="text-lg">{t("cash.history")}</CardTitle></CardHeader>
         <CardContent className="overflow-x-auto p-0">
           <table className="w-full text-sm">
-            <thead className="bg-muted text-muted-foreground"><tr><th className="px-4 py-2 text-start">{t("fee.day")}</th><th className="px-4 py-2 text-end">{t("cash.expected")}</th><th className="px-4 py-2 text-end">{t("cash.counted")}</th><th className="px-4 py-2 text-end">{t("cash.keep")}</th><th className="px-4 py-2 text-end">{t("cash.remove")}</th></tr></thead>
+            <thead className="bg-muted text-muted-foreground"><tr><th className="px-4 py-2 text-start">{t("fee.day")}</th><th className="px-4 py-2 text-end">{t("cash.expected")}</th><th className="px-4 py-2 text-end">{t("cash.counted")}</th><th className="px-4 py-2 text-end">{t("cash.keep")}</th><th className="px-4 py-2 text-end">{t("cash.remove")}</th><th className="px-4 py-2 text-start">{t("team.closedBy")}</th></tr></thead>
             <tbody className="divide-y">
               {closings.map((x) => (
                 <tr key={x.id} className="cursor-pointer hover:bg-muted" onClick={() => setDay(x.day)}>
@@ -118,6 +130,7 @@ function CashPage() {
                   <td className="px-4 py-2 text-end tabular-nums">{eur(Number(x.counted_eur))}</td>
                   <td className="px-4 py-2 text-end tabular-nums">{eur(Number(x.float_kept_eur))}</td>
                   <td className="px-4 py-2 text-end font-semibold tabular-nums">{eur(Number(x.removed_eur))}</td>
+                  <td className="px-4 py-2">{members.find((m) => m.id === x.closed_by_member)?.full_name ?? "—"}</td>
                 </tr>
               ))}
             </tbody>
