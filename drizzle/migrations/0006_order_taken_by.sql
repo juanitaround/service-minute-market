@@ -1,0 +1,1 @@
+ALTER TABLE public.orders ADD COLUMN taken_by uuid REFERENCES public.team_members(id) ON DELETE SET NULL;

@@ -277,6 +277,7 @@ export const es: Dict = {
   "team.add": "Añadir miembro",
   "team.empty": "Aún no hay miembros.",
   "team.workedBy": "Hecho por",
+  "team.takenBy": "Cliente atendido por",
   "team.closedBy": "Cerrado por",
   "team.pickMember": "Elegir miembro",
   "team.ordersDone": "Pedidos hechos",

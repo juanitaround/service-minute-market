@@ -114,6 +114,7 @@ function OrderPage() {
                   </SelectContent>
                 </Select>
               </div>
+              <Info label={t("team.takenBy")} value={members.find((m) => m.id === order.taken_by)?.full_name ?? "—"} />
               <Info label={t("orders.orderDate")} value={fmtDate(order.order_date, locale)} />
               <Info label={t("orders.pickupDate")} value={fmtDate(order.pickup_date, locale)} />
               <Info label={t("order.voucherType")} value={t(order.voucher_type === "paper" ? "voucher.paper" : "voucher.electronic")} />

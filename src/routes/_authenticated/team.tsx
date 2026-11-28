@@ -65,6 +65,7 @@ function TeamPage() {
           {members.length === 0 && <p className="p-6 text-sm text-muted-foreground">{t("team.empty")}</p>}
           {members.map((m) => {
             const done = orders.filter((o) => o.worked_by === m.id).length;
+            const taken = orders.filter((o) => o.taken_by === m.id).length;
             const closed = closings.filter((c) => c.closed_by_member === m.id).length;
             return (
               <div key={m.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 p-4 sm:flex">
@@ -72,7 +73,7 @@ function TeamPage() {
                   {isAdmin
                     ? <Input aria-label={t("common.name")} defaultValue={m.full_name} onBlur={(e) => e.target.value.trim() && e.target.value !== m.full_name && patch(m.id, { full_name: e.target.value.trim() })} />
                     : <div className="truncate font-medium">{m.full_name}</div>}
-                  <div className="mt-1 text-xs text-muted-foreground">{t("team.ordersDone")}: {done} · {t("team.closings")}: {closed}</div>
+                  <div className="mt-1 text-xs text-muted-foreground">{t("team.takenBy")}: {taken} · {t("team.ordersDone")}: {done} · {t("team.closings")}: {closed}</div>
                 </div>
                 {isAdmin && (
                   <div className="flex shrink-0 items-center gap-2">

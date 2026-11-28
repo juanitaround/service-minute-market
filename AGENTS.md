@@ -47,3 +47,4 @@ use the editor.
 - Tickets: /ticket/$id?type=intake|receipt&lang=; HTML print + ESC/POS via src/lib/printer.ts (ported from Press & Shine); ticket bytes built in src/lib/ticket.ts. Native Epson printing is stubbed (no native app here).
 - Branding (colours, logo in private `branding` bucket, ticket options) lives on settings; applyBrandColors() sets CSS vars at runtime in the _authenticated layout.
 - Stats period/aggregation math lives in src/lib/stats.ts (tested); weeks run Monday–Sunday, cancelled orders excluded.
+- orders.taken_by (team_members) records who took in the client at intake, separate from worked_by (who did the ironing).

@@ -14,7 +14,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ArticleImage } from "@/components/article-image";
 import { ClientDialog } from "@/components/client-dialog";
 import { useT } from "@/lib/i18n";
-import { articlesQuery, categoriesQuery, clientsQuery, creditsQuery, promotionsQuery, ratesQuery, settingsQuery, type Order, type OrderItem } from "@/lib/queries";
+import { articlesQuery, categoriesQuery, clientsQuery, creditsQuery, promotionsQuery, ratesQuery, settingsQuery, teamMembersQuery, type Order, type OrderItem } from "@/lib/queries";
 import { adminFee, euroValue, lineMinutes, orderTotals, promoValidOn, rateOn } from "@/lib/cheques";
 import { articleName, fmtDate, fmtEur, fmtMinutes, today } from "@/lib/format";
 
@@ -31,6 +31,8 @@ export function OrderForm({ order, items, onDone }: { order?: Order; items?: Ord
   const { data: credits } = useSuspenseQuery(creditsQuery());
   const { data: categories } = useSuspenseQuery(categoriesQuery());
   const { data: settings } = useSuspenseQuery(settingsQuery());
+  const { data: members } = useSuspenseQuery(teamMembersQuery());
+  const [takenBy, setTakenBy] = useState<string>(order?.taken_by ?? "none");
   const [cat, setCat] = useState("all");
   const [payMethod, setPayMethod] = useState<string>(order?.payment_method ?? "none");
 
@@ -86,6 +88,7 @@ export function OrderForm({ order, items, onDone }: { order?: Order; items?: Ord
       gross_minutes: totals.gross, discount_minutes: totals.discount, total_minutes: totals.net,
       credit_used_minutes: totals.creditUsed, credit_added_minutes: totals.creditAdded, cheques_due: totals.cheques,
       admin_fee_eur: fee, payment_method: payMethod === "none" ? null : payMethod,
+      taken_by: takenBy === "none" ? null : takenBy,
     };
     try {
       let id = order?.id;
@@ -205,6 +208,16 @@ export function OrderForm({ order, items, onDone }: { order?: Order; items?: Ord
 
           <Card>
             <CardContent className="grid gap-3 p-3 sm:grid-cols-2">
+              <div className="space-y-1.5 sm:col-span-2">
+                <Label>{t("team.takenBy")}</Label>
+                <Select value={takenBy} onValueChange={setTakenBy}>
+                  <SelectTrigger className="h-11" aria-label={t("team.takenBy")}><SelectValue placeholder={t("team.pickMember")} /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">{t("stats.unassigned")}</SelectItem>
+                    {members.filter((m) => m.active || m.id === order?.taken_by).map((m) => <SelectItem key={m.id} value={m.id}>{m.full_name}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
               <div className="space-y-1.5"><Label htmlFor="od">{t("orders.orderDate")}</Label><Input id="od" type="date" value={orderDate} onChange={(e) => setOrderDate(e.target.value)} /></div>
               <div className="space-y-1.5"><Label htmlFor="pd">{t("orders.pickupDate")}</Label><Input id="pd" type="date" value={pickupDate} onChange={(e) => setPickupDate(e.target.value)} /></div>
               <div className="space-y-1.5">

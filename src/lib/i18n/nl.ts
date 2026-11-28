@@ -276,6 +276,7 @@ export const nl = {
   "team.add": "Teamlid toevoegen",
   "team.empty": "Nog geen teamleden.",
   "team.workedBy": "Gedaan door",
+  "team.takenBy": "Klant ontvangen door",
   "team.closedBy": "Afgesloten door",
   "team.pickMember": "Kies teamlid",
   "team.ordersDone": "Bestellingen gedaan",

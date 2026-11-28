@@ -388,6 +388,7 @@ export type Database = {
           pickup_date: string | null
           promotion_id: string | null
           status: Database["public"]["Enums"]["order_status"]
+          taken_by: string | null
           ticket_number: string
           total_minutes: number
           updated_at: string
@@ -413,6 +414,7 @@ export type Database = {
           pickup_date?: string | null
           promotion_id?: string | null
           status?: Database["public"]["Enums"]["order_status"]
+          taken_by?: string | null
           ticket_number?: string
           total_minutes?: number
           updated_at?: string
@@ -438,6 +440,7 @@ export type Database = {
           pickup_date?: string | null
           promotion_id?: string | null
           status?: Database["public"]["Enums"]["order_status"]
+          taken_by?: string | null
           ticket_number?: string
           total_minutes?: number
           updated_at?: string
@@ -464,6 +467,13 @@ export type Database = {
             columns: ["promotion_id"]
             isOneToOne: false
             referencedRelation: "promotions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_taken_by_fkey"
+            columns: ["taken_by"]
+            isOneToOne: false
+            referencedRelation: "team_members"
             referencedColumns: ["id"]
           },
           {

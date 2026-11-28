@@ -277,6 +277,7 @@ export const dar: Dict = {
   "team.add": "زيد واحد فالفريق",
   "team.empty": "مازال ما كاين حتى واحد.",
   "team.workedBy": "دارها",
+  "team.takenBy": "شكون استقبل الكليان",
   "team.closedBy": "سد الصندوق",
   "team.pickMember": "ختار واحد من الفريق",
   "team.ordersDone": "الطلبيات اللي دار",
