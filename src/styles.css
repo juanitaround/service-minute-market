@@ -80,42 +80,65 @@
 
 :root {
   --radius: 0.75rem;
-  --background: oklch(0.975 0.008 85);
-  --foreground: oklch(0.24 0.04 165);
-  --card: oklch(0.995 0.004 85);
-  --card-foreground: oklch(0.24 0.04 165);
-  --popover: oklch(0.995 0.004 85);
-  --popover-foreground: oklch(0.24 0.04 165);
+  /*
+   * The whole palette hangs off the two brand colours chosen in "Look & tickets":
+   * --brand-h / --accent-h are their hues, --brand-s is 0 for a grey brand colour.
+   * applyBrandColors() in src/lib/branding.ts overrides these at runtime, so
+   * never hard-code a hue below.
+   */
+  --brand-h: 165;
+  --brand-s: 1;
+  --accent-h: 85;
+  --background: oklch(0.975 calc(0.006 * var(--brand-s)) var(--brand-h));
+  --foreground: oklch(0.24 calc(0.04 * var(--brand-s)) var(--brand-h));
+  --card: oklch(0.995 calc(0.003 * var(--brand-s)) var(--brand-h));
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
   --primary: oklch(0.42 0.09 165);
   --primary-foreground: oklch(0.98 0.01 85);
-  --secondary: oklch(0.93 0.02 120);
-  --secondary-foreground: oklch(0.3 0.06 165);
-  --muted: oklch(0.94 0.012 85);
-  --muted-foreground: oklch(0.5 0.03 165);
+  --secondary: oklch(0.93 calc(0.02 * var(--brand-s)) var(--brand-h));
+  --secondary-foreground: oklch(0.3 calc(0.06 * var(--brand-s)) var(--brand-h));
+  --muted: oklch(0.94 calc(0.008 * var(--brand-s)) var(--brand-h));
+  --muted-foreground: oklch(0.5 calc(0.03 * var(--brand-s)) var(--brand-h));
   --accent: oklch(0.86 0.13 85);
   --accent-foreground: oklch(0.3 0.06 60);
   --destructive: oklch(0.58 0.21 27);
-  --destructive-foreground: oklch(0.98 0.01 85);
-  --success: oklch(0.6 0.14 150);
-  --success-foreground: oklch(0.98 0.01 85);
-  --warning: oklch(0.8 0.15 80);
-  --warning-foreground: oklch(0.28 0.06 60);
-  --border: oklch(0.89 0.015 85);
-  --input: oklch(0.89 0.015 85);
-  --ring: oklch(0.42 0.09 165);
-  --chart-1: oklch(0.42 0.09 165);
-  --chart-2: oklch(0.86 0.13 85);
-  --chart-3: oklch(0.6 0.14 150);
-  --chart-4: oklch(0.58 0.21 27);
-  --chart-5: oklch(0.5 0.03 165);
-  --sidebar: oklch(0.3 0.06 165);
-  --sidebar-foreground: oklch(0.95 0.015 85);
-  --sidebar-primary: oklch(0.86 0.13 85);
-  --sidebar-primary-foreground: oklch(0.25 0.05 165);
-  --sidebar-accent: oklch(0.37 0.07 165);
-  --sidebar-accent-foreground: oklch(0.98 0.01 85);
-  --sidebar-border: oklch(0.38 0.05 165);
-  --sidebar-ring: oklch(0.86 0.13 85);
+  --destructive-foreground: oklch(0.98 0 0);
+  /* Status colours follow the brand: "good/ready" = main colour, "busy/attention" = second colour. */
+  --success: var(--primary);
+  --success-foreground: var(--primary-foreground);
+  --warning: var(--accent);
+  --warning-foreground: var(--accent-foreground);
+  --border: oklch(0.89 calc(0.012 * var(--brand-s)) var(--brand-h));
+  --input: var(--border);
+  --ring: var(--primary);
+  --chart-1: var(--primary);
+  --chart-2: var(--accent);
+  --chart-3: oklch(0.7 calc(0.08 * var(--brand-s)) var(--brand-h));
+  --chart-4: oklch(0.45 0.02 var(--accent-h));
+  --chart-5: var(--muted-foreground);
+  --sidebar: oklch(0.3 calc(0.06 * var(--brand-s)) var(--brand-h));
+  --sidebar-foreground: oklch(0.95 calc(0.015 * var(--brand-s)) var(--brand-h));
+  --sidebar-primary: var(--accent);
+  --sidebar-primary-foreground: var(--accent-foreground);
+  --sidebar-accent: oklch(0.37 calc(0.07 * var(--brand-s)) var(--brand-h));
+  --sidebar-accent-foreground: oklch(0.98 0 0);
+  --sidebar-border: oklch(0.38 calc(0.05 * var(--brand-s)) var(--brand-h));
+  --sidebar-ring: var(--accent);
+}
+
+/* Pop-up notices use the brand colours instead of the library's green/orange. */
+html [data-sonner-toaster][data-sonner-theme] {
+  --success-bg: var(--card);
+  --success-border: var(--primary);
+  --success-text: var(--foreground);
+  --warning-bg: var(--card);
+  --warning-border: var(--accent);
+  --warning-text: var(--foreground);
+  --info-bg: var(--card);
+  --info-border: var(--border);
+  --info-text: var(--foreground);
 }
 
 @layer base {

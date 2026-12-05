@@ -82,8 +82,7 @@ paper empty, connect failed …) is shown in the diagnostics panel.
 
 - Web/Safari behaviour is unchanged: the native mode is hidden unless the app
   is running inside the native shell.
-- `server.url` in `capacitor.config.ts` still points at the preview address.
-  After publishing the portal, replace it with the published address and
-  re-run `npm run ios:sync`.
+- `server.url` in `capacitor.config.ts` is the published address of the portal.
+  If that address changes, update it and re-run `npm run ios:sync`.
 - Distributing to more iPads without cables: use **Apple Business Manager /
   Ad Hoc / TestFlight** — TestFlight is the simplest for a handful of devices.

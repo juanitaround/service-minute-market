@@ -12,7 +12,7 @@ const config: CapacitorConfig = {
   appName: "T.C Services",
   webDir: "native/web",
   server: {
-    url: "https://id-preview--f55fb4f6-03bf-4d50-8bb0-a70f6a91177d.lovable.app",
+    url: "https://service-minute-market.lovable.app",
     cleartext: false,
     allowNavigation: ["*.lovable.app"],
   },
