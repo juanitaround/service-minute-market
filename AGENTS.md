@@ -54,3 +54,4 @@ use the editor.
 - orders.finish is 'hanger' | 'folded' (required on new orders); shown via FinishBadge and on tickets.
 - QR ticket scanning (components/scan-ticket.tsx) uses getUserMedia + jsqr, loaded only in the browser; the QR holds the ticket_number. The iOS app needs NSCameraUsageDescription.
 - Cash closing stores the counted notes/coins in cash_closings.counts (keys = cents); the amount kept is chosen at closing, settings.cash_float_eur is only the default.
+- Menu per role lives in NAV in routes/_authenticated/route.tsx: point of sale (office) sees only overview, orders, clients, admin fees and cash closing; workshop is for admin/worker; everything else is admin only.

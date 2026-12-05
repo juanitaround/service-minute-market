@@ -24,21 +24,22 @@ export const Route = createFileRoute("/_authenticated")({
 });
 
 type Nav = { to: string; icon: typeof LayoutDashboard; label: TKey; roles?: AppRole[] };
+// The point-of-sale (office) account only sees what the counter needs: orders, clients, admin fees and the cash closing.
 const NAV: Nav[] = [
   { to: "/dashboard", icon: LayoutDashboard, label: "nav.dashboard" },
   { to: "/orders", icon: ClipboardList, label: "nav.orders" },
-  { to: "/workshop", icon: Hammer, label: "nav.workshop" },
+  { to: "/workshop", icon: Hammer, label: "nav.workshop", roles: ["admin", "worker"] },
   { to: "/clients", icon: Users, label: "nav.clients", roles: ["admin", "office"] },
   { to: "/fees", icon: Euro, label: "nav.fees", roles: ["admin", "office"] },
   { to: "/cash", icon: Wallet, label: "nav.cash", roles: ["admin", "office"] },
-  { to: "/stats", icon: BarChart3, label: "nav.stats", roles: ["admin", "office"] },
-  { to: "/import", icon: Upload, label: "nav.import", roles: ["admin", "office"] },
-  { to: "/promotions", icon: Megaphone, label: "nav.promotions", roles: ["admin", "office"] },
-  { to: "/messages", icon: MessageSquare, label: "nav.messages", roles: ["admin", "office"] },
+  { to: "/stats", icon: BarChart3, label: "nav.stats", roles: ["admin"] },
+  { to: "/import", icon: Upload, label: "nav.import", roles: ["admin"] },
+  { to: "/promotions", icon: Megaphone, label: "nav.promotions", roles: ["admin"] },
+  { to: "/messages", icon: MessageSquare, label: "nav.messages", roles: ["admin"] },
   { to: "/articles", icon: Package, label: "nav.articles", roles: ["admin"] },
   { to: "/settings", icon: Settings, label: "nav.settings", roles: ["admin"] },
   { to: "/appearance", icon: Palette, label: "nav.appearance", roles: ["admin"] },
-  { to: "/team", icon: Contact, label: "nav.team", roles: ["admin", "office"] },
+  { to: "/team", icon: Contact, label: "nav.team", roles: ["admin"] },
   { to: "/users", icon: UserCog, label: "nav.users", roles: ["admin"] },
 ];
 
