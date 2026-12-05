@@ -1,3 +1,4 @@
+import { Shirt, ShoppingBasket } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useT } from "@/lib/i18n";
 import type { OrderStatus } from "@/lib/format";
@@ -17,6 +18,17 @@ export function StatusBadge({ status, size }: { status: OrderStatus; size?: "lg"
 }
 
 export const STATUS_STYLES = STYLES;
+
+/** Hanger or folded in the laundry basket — shown big so nobody misses it. */
+export function FinishBadge({ finish, size }: { finish: string | null; size?: "lg" }) {
+  const { t } = useT();
+  if (finish !== "hanger" && finish !== "folded") return null;
+  return (
+    <Badge data-testid="finish-badge" className={cn("gap-1.5 border-transparent bg-accent text-accent-foreground", size === "lg" && "px-4 py-2 text-base font-bold")}>
+      {finish === "hanger" ? <Shirt className="size-4" /> : <ShoppingBasket className="size-4" />}{t(`finish.${finish}`)}
+    </Badge>
+  );
+}
 
 export function PageHeader({ title, children }: { title: string; children?: React.ReactNode }) {
   return (

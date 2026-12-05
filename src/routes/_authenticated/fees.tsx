@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { PageHeader } from "@/components/status-badge";
 import { useT } from "@/lib/i18n";
 import { ordersQuery } from "@/lib/queries";
-import { feesByMethod } from "@/lib/cheques";
+import { feesOnDay, feesOutstanding } from "@/lib/cheques";
 import { fmtDate, fmtEur, today } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/fees")({
@@ -21,8 +21,9 @@ function Fees() {
   const { t, locale } = useT();
   const { data: orders } = useSuspenseQuery(ordersQuery());
   const [day, setDay] = useState(today());
-  const ofDay = orders.filter((o) => o.order_date === day && o.status !== "cancelled");
-  const sum = feesByMethod(ofDay);
+  const ofDay = orders.filter((o) => !!o.payment_method && o.fee_paid_on === day && o.status !== "cancelled");
+  const sum = feesOnDay(orders, day);
+  const outstanding = feesOutstanding(orders);
   const days: string[] = [];
   for (let i = 0; i < 30; i++) { const d = new Date(`${today()}T12:00:00`); d.setDate(d.getDate() - i); days.push(d.toISOString().slice(0, 10)); }
   const Box = ({ label, v, strong }: { label: string; v: number; strong?: boolean }) => (
@@ -38,13 +39,13 @@ function Fees() {
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Box label={t("pay.bancontact")} v={sum.bancontact} />
         <Box label={t("pay.cash")} v={sum.cash} />
-        <Box label={t("pay.none")} v={sum.none} />
-        <Box label={`${t("fee.expected")} · ${t("fee.total")}`} v={sum.total} strong />
+        <Box label={t("cash.made")} v={sum.total} strong />
+        <Box label={t("pay.outstanding")} v={outstanding} />
       </div>
       <Card>
-        <CardHeader><CardTitle className="text-lg">{t("fee.ordersOfDay")}</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-lg">{t("cash.payments")}</CardTitle></CardHeader>
         <CardContent className="divide-y p-0">
-          {ofDay.length === 0 && <p className="p-6 text-sm text-muted-foreground">{t("orders.empty")}</p>}
+          {ofDay.length === 0 && <p className="p-6 text-sm text-muted-foreground">{t("cash.noPayments")}</p>}
           {ofDay.map((o) => (
             <Link key={o.id} to="/orders/$id" params={{ id: o.id }} className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 px-6 py-3 text-sm hover:bg-muted">
               <span className="truncate">#{o.ticket_number} · {o.clients?.full_name}</span>
@@ -58,17 +59,16 @@ function Fees() {
         <CardHeader><CardTitle className="text-lg">{t("fee.last30")}</CardTitle></CardHeader>
         <CardContent className="overflow-x-auto p-0">
           <table className="w-full text-sm">
-            <thead className="bg-muted text-muted-foreground"><tr><th className="px-4 py-2 text-start">{t("fee.day")}</th><th className="px-4 py-2 text-end">{t("pay.bancontact")}</th><th className="px-4 py-2 text-end">{t("pay.cash")}</th><th className="px-4 py-2 text-end">{t("pay.none")}</th><th className="px-4 py-2 text-end">{t("fee.total")}</th></tr></thead>
+            <thead className="bg-muted text-muted-foreground"><tr><th className="px-4 py-2 text-start">{t("fee.day")}</th><th className="px-4 py-2 text-end">{t("pay.bancontact")}</th><th className="px-4 py-2 text-end">{t("pay.cash")}</th><th className="px-4 py-2 text-end">{t("fee.total")}</th></tr></thead>
             <tbody className="divide-y">
               {days.map((d) => {
-                const s = feesByMethod(orders.filter((o) => o.order_date === d));
+                const s = feesOnDay(orders, d);
                 if (s.total === 0) return null;
                 return (
                   <tr key={d} className="cursor-pointer hover:bg-muted" onClick={() => setDay(d)}>
                     <td className="px-4 py-2">{fmtDate(d, locale)}</td>
                     <td className="px-4 py-2 text-end tabular-nums">{fmtEur(s.bancontact, locale)}</td>
                     <td className="px-4 py-2 text-end tabular-nums">{fmtEur(s.cash, locale)}</td>
-                    <td className="px-4 py-2 text-end tabular-nums">{fmtEur(s.none, locale)}</td>
                     <td className="px-4 py-2 text-end font-semibold tabular-nums">{fmtEur(s.total, locale)}</td>
                   </tr>
                 );

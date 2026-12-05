@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { cashClosing, lineMinutes, adminFee, feesByMethod, settleCredit, chequesDue, discountMinutes, euroValue, exactCheques, orderTotals, promoValidOn, rateOn } from "./cheques";
+import { countCash, feePaidOn, feesOnDay, feesOutstanding, splitEvenly, workShares, cashClosing, lineMinutes, adminFee, feesByMethod, settleCredit, chequesDue, discountMinutes, euroValue, exactCheques, orderTotals, promoValidOn, rateOn } from "./cheques";
 
 const rates = [{ valid_from: "2000-01-01", value_eur: 10 }, { valid_from: "2027-01-01", value_eur: 12 }];
 
@@ -60,5 +60,33 @@ describe("administrative costs", () => {
     expect(cashClosing(50, 32, 50)).toEqual({ expected: 82, keep: 50, remove: 32, difference: 0 });
     expect(cashClosing(50, 32, 50, 80)).toEqual({ expected: 82, keep: 50, remove: 30, difference: -2 });
     expect(cashClosing(0, 20, 50).keep).toBe(20);
+  });
+  it("the amount that stays in the register can be chosen at closing", () => {
+    expect(cashClosing(50, 32, 20, 82)).toEqual({ expected: 82, keep: 20, remove: 62, difference: 0 });
+  });
+  it("counts notes and coins in the cash register", () => {
+    expect(countCash({ "2000": 3, "500": 1, "200": 2, "50": 1, "5": 1 })).toBe(69.55);
+    expect(countCash({})).toBe(0);
+  });
+  it("admin fee counts on the day it is paid (at pick-up), not the day the order came in", () => {
+    const o = [
+      { admin_fee_eur: 3, payment_method: "cash", status: "delivered", fee_paid_on: "2026-12-05" },
+      { admin_fee_eur: 2, payment_method: "bancontact", status: "delivered", fee_paid_on: "2026-12-05" },
+      { admin_fee_eur: 4, payment_method: "cash", status: "delivered", fee_paid_on: "2026-12-04" },
+      { admin_fee_eur: 5, payment_method: null, status: "ready", fee_paid_on: null },
+      { admin_fee_eur: 9, payment_method: null, status: "cancelled", fee_paid_on: null },
+    ];
+    expect(feesOnDay(o, "2026-12-05")).toEqual({ bancontact: 2, cash: 3, none: 0, total: 5 });
+    expect(feesOutstanding(o)).toBe(5);
+    expect(feePaidOn("cash", null, "2026-12-05")).toBe("2026-12-05");
+    expect(feePaidOn("bancontact", "2026-12-01", "2026-12-05")).toBe("2026-12-01");
+    expect(feePaidOn(null, "2026-12-01", "2026-12-05")).toBeNull();
+  });
+  it("splits an order's minutes between team members, evenly or unevenly", () => {
+    expect(splitEvenly(125, 2)).toEqual([63, 62]);
+    expect(workShares(120, [{ minutes: 0 }]).map((r) => r.share)).toEqual([120]);
+    expect(workShares(120, [{ minutes: 0 }, { minutes: 0 }]).map((r) => r.share)).toEqual([60, 60]);
+    expect(workShares(120, [{ minutes: 90 }, { minutes: 30 }]).map((r) => r.share)).toEqual([90, 30]);
+    expect(workShares(120, [])).toEqual([]);
   });
 });

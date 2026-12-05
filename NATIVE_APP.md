@@ -60,6 +60,8 @@ Then:
 7. In `Info.plist` add the permission strings iOS requires:
    - `NSBluetoothAlwaysUsageDescription` — "Used to print tickets on the receipt printer."
    - `NSLocalNetworkUsageDescription` — "Used to reach the receipt printer on the shop network."
+   - `NSCameraUsageDescription` — "Used to scan the QR code on a ticket." (needed for the
+     "Scan ticket" button; without it the camera stays black in the app)
    - `NSBonjourServices` — array with `_printer._tcp` and `_pdl-datastream._tcp`
    - For Bluetooth accessories: `UISupportedExternalAccessoryProtocols` with
      `com.epson.escpos` (required by Epson's SDK for MFi Bluetooth printers)

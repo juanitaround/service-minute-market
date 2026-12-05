@@ -98,3 +98,50 @@ export function cashClosing(openingFloat: number, cashIn: number, floatToKeep: n
   const keep = r2(Math.min(Math.max(0, floatToKeep), base));
   return { expected, keep, remove: r2(base - keep), difference: counted === undefined ? 0 : r2(base - expected) };
 }
+
+/** The admin fee is paid at pick-up: keep the day it was first paid, clear it when no method is chosen. */
+export function feePaidOn(method: string | null | undefined, previous: string | null | undefined, todayDate: string) {
+  return method ? (previous ?? todayDate) : null;
+}
+
+type FeeOrder = { admin_fee_eur: number; payment_method: string | null; status: string; fee_paid_on: string | null };
+
+/** Admin fees received on a day, per method — counted on the day they were paid, not the day the order came in. */
+export function feesOnDay(orders: FeeOrder[], day: string) {
+  return feesByMethod(orders.filter((o) => !!o.payment_method && o.fee_paid_on === day));
+}
+
+/** Admin fees of open orders that have not been paid yet. */
+export function feesOutstanding(orders: FeeOrder[]) {
+  return feesByMethod(orders.filter((o) => !o.payment_method)).none;
+}
+
+/** Splits minutes over n people in whole minutes; the first ones get the leftover minute. */
+export function splitEvenly(total: number, n: number): number[] {
+  if (n <= 0) return [];
+  const t = Math.max(0, Math.round(total));
+  const base = Math.floor(t / n);
+  const rest = t - base * n;
+  return Array.from({ length: n }, (_, i) => base + (i < rest ? 1 : 0));
+}
+
+/**
+ * Minutes each team member did on an order. Entered minutes are used as they are (uneven split);
+ * when nobody has minutes entered, the order's minutes are split evenly over everyone involved.
+ */
+export function workShares<T extends { minutes: number }>(total: number, rows: T[]): (T & { share: number })[] {
+  const entered = rows.reduce((s, r) => s + Math.max(0, Number(r.minutes) || 0), 0);
+  if (entered > 0) return rows.map((r) => ({ ...r, share: Math.max(0, Math.round(Number(r.minutes) || 0)) }));
+  const even = splitEvenly(total, rows.length);
+  return rows.map((r, i) => ({ ...r, share: even[i] ?? 0 }));
+}
+
+/** Euro notes and coins, in cents, biggest first. */
+export const CASH_UNITS = [20000, 10000, 5000, 2000, 1000, 500, 200, 100, 50, 20, 10, 5, 2, 1] as const;
+
+/** Total euro for counted notes and coins: { "2000": 3 } = three €20 notes = 60. */
+export function countCash(counts: Record<string, number>) {
+  let cents = 0;
+  for (const u of CASH_UNITS) cents += u * Math.max(0, Math.floor(Number(counts[String(u)]) || 0));
+  return cents / 100;
+}

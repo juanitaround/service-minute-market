@@ -28,6 +28,7 @@ export type Database = {
           sort_order: number
           unit: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           category_id?: string | null
@@ -66,10 +67,12 @@ export type Database = {
       }
       cash_closings: {
         Row: {
+          bancontact_eur: number
           cash_in_eur: number
           closed_by: string | null
           closed_by_member: string | null
           counted_eur: number
+          counts: Json | null
           created_at: string
           day: string
           expected_eur: number
@@ -78,12 +81,16 @@ export type Database = {
           notes: string | null
           opening_float_eur: number
           removed_eur: number
+          total_fees_eur: number
         }
+        ComputedFields: never
         Insert: {
+          bancontact_eur?: number
           cash_in_eur?: number
           closed_by?: string | null
           closed_by_member?: string | null
           counted_eur?: number
+          counts?: Json | null
           created_at?: string
           day: string
           expected_eur?: number
@@ -92,12 +99,15 @@ export type Database = {
           notes?: string | null
           opening_float_eur?: number
           removed_eur?: number
+          total_fees_eur?: number
         }
         Update: {
+          bancontact_eur?: number
           cash_in_eur?: number
           closed_by?: string | null
           closed_by_member?: string | null
           counted_eur?: number
+          counts?: Json | null
           created_at?: string
           day?: string
           expected_eur?: number
@@ -106,6 +116,7 @@ export type Database = {
           notes?: string | null
           opening_float_eur?: number
           removed_eur?: number
+          total_fees_eur?: number
         }
         Relationships: [
           {
@@ -126,6 +137,7 @@ export type Database = {
           name_nl: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -151,6 +163,7 @@ export type Database = {
           valid_from: string
           value_eur: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -181,6 +194,7 @@ export type Database = {
           updated_at: string
           voucher_type: string
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           created_at?: string
@@ -225,6 +239,7 @@ export type Database = {
           sent_by: string | null
           template_id: string | null
         }
+        ComputedFields: never
         Insert: {
           body: string
           channel: string
@@ -290,6 +305,7 @@ export type Database = {
           name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           body_en?: string
@@ -327,6 +343,7 @@ export type Database = {
           quantity: number
           unit: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number | null
           article_id?: string | null
@@ -368,6 +385,46 @@ export type Database = {
           },
         ]
       }
+      order_work: {
+        Row: {
+          created_at: string
+          id: string
+          member_id: string
+          minutes: number
+          order_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          member_id: string
+          minutes?: number
+          order_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          member_id?: string
+          minutes?: number
+          order_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_work_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "team_members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_work_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       orders: {
         Row: {
           admin_fee_eur: number
@@ -379,6 +436,8 @@ export type Database = {
           credit_added_minutes: number
           credit_used_minutes: number
           discount_minutes: number
+          fee_paid_on: string | null
+          finish: string | null
           gross_minutes: number
           id: string
           notes: string | null
@@ -395,6 +454,7 @@ export type Database = {
           voucher_type: string
           worked_by: string | null
         }
+        ComputedFields: never
         Insert: {
           admin_fee_eur?: number
           cheques_due?: number
@@ -405,6 +465,8 @@ export type Database = {
           credit_added_minutes?: number
           credit_used_minutes?: number
           discount_minutes?: number
+          fee_paid_on?: string | null
+          finish?: string | null
           gross_minutes?: number
           id?: string
           notes?: string | null
@@ -431,6 +493,8 @@ export type Database = {
           credit_added_minutes?: number
           credit_used_minutes?: number
           discount_minutes?: number
+          fee_paid_on?: string | null
+          finish?: string | null
           gross_minutes?: number
           id?: string
           notes?: string | null
@@ -492,6 +556,7 @@ export type Database = {
           full_name: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -519,6 +584,7 @@ export type Database = {
           starts_on: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -571,6 +637,7 @@ export type Database = {
           updated_at: string
           vat_number: string
         }
+        ComputedFields: never
         Insert: {
           accent_color?: string
           admin_fee_per_cheque?: number
@@ -631,6 +698,7 @@ export type Database = {
           id: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -654,6 +722,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -675,6 +744,7 @@ export type Database = {
           client_id: string | null
           credit_minutes: number | null
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           credit_minutes?: never
@@ -687,7 +757,10 @@ export type Database = {
       }
     }
     Functions: {
-      generate_ticket_number: { Args: never; Returns: string }
+      generate_ticket_number: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

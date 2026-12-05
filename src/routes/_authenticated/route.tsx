@@ -1,11 +1,12 @@
 import { createFileRoute, Link, Outlet, redirect, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, type ReactNode } from "react";
-import { ClipboardList, Hammer, LayoutDashboard, Euro, Upload, LogOut, Megaphone, Menu, MessageSquare, Package, Plus, Settings, UserCog, Users, Wallet, BarChart3, Palette, Contact } from "lucide-react";
+import { ClipboardList, Hammer, LayoutDashboard, Euro, Upload, LogOut, Megaphone, ScanLine, Menu, MessageSquare, Package, Plus, Settings, UserCog, Users, Wallet, BarChart3, Palette, Contact } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { ScanTicket } from "@/components/scan-ticket";
 import { BrandLogo } from "@/components/brand-logo";
 import { settingsQuery } from "@/lib/queries";
 import { applyBrandColors } from "@/lib/branding";
@@ -81,6 +82,13 @@ function Layout() {
           </Button>
         </div>
       )}
+      {isStaff && (
+        <div className="px-3 pb-3">
+          <ScanTicket>
+            <Button variant="outline" className="h-11 w-full border-sidebar-border bg-transparent text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"><ScanLine className="size-4" />{t("scan.button")}</Button>
+          </ScanTicket>
+        </div>
+      )}
       <nav className="flex-1 space-y-1 overflow-y-auto px-3">
         {isStaff && items.map((n) => (
           <NavLink key={n.to} to={n.to} icon={<n.icon className="size-5 shrink-0" />}>{t(n.label)}</NavLink>
@@ -115,6 +123,7 @@ function Layout() {
           <span className="min-w-0 truncate font-display font-bold">{t("app.name")}</span>
           <div className="ms-auto flex items-center gap-1">
             <LanguageSwitcher />
+            {isStaff && <ScanTicket><Button variant="outline" size="icon" aria-label={t("scan.button")}><ScanLine className="size-4" /></Button></ScanTicket>}
             {isOffice && <Button asChild size="icon" aria-label={t("nav.newOrder")}><Link to="/orders/new"><Plus className="size-4" /></Link></Button>}
           </div>
         </header>

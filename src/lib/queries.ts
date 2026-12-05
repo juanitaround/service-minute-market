@@ -11,7 +11,8 @@ export type Template = Tables<"message_templates">;
 export type MessageLog = Tables<"message_logs">;
 export type ChequeRate = Tables<"cheque_rates">;
 export type Settings = Tables<"settings">;
-export type OrderWithClient = Order & { clients: Pick<Client, "id" | "full_name" | "phone" | "language"> | null };
+export type OrderWork = Tables<"order_work">;
+export type OrderWithClient = Order & { clients: Pick<Client, "id" | "full_name" | "phone" | "language"> | null; order_work: Pick<OrderWork, "member_id" | "minutes">[] };
 
 function must<T>(r: { data: T; error: { message: string } | null }): NonNullable<T> {
   if (r.error) throw new Error(r.error.message);
@@ -44,7 +45,7 @@ export const templatesQuery = () => queryOptions({
 });
 export const ordersQuery = () => queryOptions({
   queryKey: ["orders"],
-  queryFn: async () => must(await supabase.from("orders").select("*, clients(id, full_name, phone, language)").order("created_at", { ascending: false }).limit(500)) as OrderWithClient[],
+  queryFn: async () => must(await supabase.from("orders").select("*, clients(id, full_name, phone, language), order_work(member_id, minutes)").order("created_at", { ascending: false }).limit(500)) as OrderWithClient[],
 });
 export const orderQuery = (id: string) => queryOptions({
   queryKey: ["order", id],
@@ -54,7 +55,8 @@ export const orderQuery = (id: string) => queryOptions({
     const order = r.data;
     const items = must(await supabase.from("order_items").select("*").eq("order_id", id).order("created_at"));
     const logs = must(await supabase.from("message_logs").select("*").eq("order_id", id).order("sent_at", { ascending: false }));
-    return { order, items, logs };
+    const work = must(await supabase.from("order_work").select("*").eq("order_id", id).order("created_at"));
+    return { order, items, logs, work };
   },
 });
 export const logsQuery = () => queryOptions({

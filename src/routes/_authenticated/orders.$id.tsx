@@ -9,10 +9,11 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { OrderForm } from "@/components/order-form";
 import { SendMessageDialog } from "@/components/send-message-dialog";
-import { PageHeader, STATUS_STYLES } from "@/components/status-badge";
+import { FinishBadge, PageHeader, STATUS_STYLES } from "@/components/status-badge";
+import { FeePayment } from "@/components/fee-payment";
+import { WorkSplit } from "@/components/work-split";
 import { cn } from "@/lib/utils";
 import { useRoleFlags } from "@/hooks/use-auth";
 import { useT } from "@/lib/i18n";
@@ -52,7 +53,7 @@ function OrderPage() {
   const promo = promos.find((p) => p.id === order.promotion_id);
   const due = order.cheques_due;
 
-  async function patch(p: { status?: OrderStatus; paid?: boolean; cheques_received?: number; payment_method?: string | null; worked_by?: string | null }) {
+  async function patch(p: { status?: OrderStatus; paid?: boolean; cheques_received?: number }) {
     const r = await supabase.from("orders").update(p).eq("id", id);
     if (r.error) { toast.error(t("common.error"), { description: r.error.message }); return; }
     toast.success(t("order.updated"));
@@ -90,6 +91,7 @@ function OrderPage() {
       <div data-testid="order-status" className={cn("mb-6 rounded-2xl p-5 md:p-6", STATUS_STYLES[order.status])}>
         <div className="text-xs font-semibold uppercase tracking-widest opacity-80">{t("order.statusNow")}</div>
         <div className="font-display text-4xl font-bold md:text-5xl">{t(`status.${order.status}`)}</div>
+        {order.finish && <div className="mt-3"><FinishBadge finish={order.finish} size="lg" /></div>}
         <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-5">
           {STATUSES.map((s) => (
             <Button key={s} type="button" variant={order.status === s ? "default" : "outline"} className={order.status === s ? "h-11" : "h-11 bg-background/80"} onClick={() => order.status !== s && patch({ status: s })}>
@@ -104,16 +106,7 @@ function OrderPage() {
           <Card>
             <CardContent className="grid gap-4 pt-6 sm:grid-cols-2">
               <Info label={t("orders.client")} value={client?.full_name ?? "—"} sub={[client?.phone, client?.email].filter(Boolean).join(" · ")} />
-              <div className="space-y-1.5">
-                <Label>{t("team.workedBy")}</Label>
-                <Select value={order.worked_by ?? "none"} onValueChange={(v) => patch({ worked_by: v === "none" ? null : v })}>
-                  <SelectTrigger aria-label={t("team.workedBy")}><SelectValue placeholder={t("team.pickMember")} /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="none">{t("stats.unassigned")}</SelectItem>
-                    {members.filter((m) => m.active || m.id === order.worked_by).map((m) => <SelectItem key={m.id} value={m.id}>{m.full_name}</SelectItem>)}
-                  </SelectContent>
-                </Select>
-              </div>
+              <Info label={t("finish.label")} value={order.finish === "hanger" || order.finish === "folded" ? t(`finish.${order.finish}`) : "—"} />
               <Info label={t("team.takenBy")} value={members.find((m) => m.id === order.taken_by)?.full_name ?? "—"} />
               <Info label={t("orders.orderDate")} value={fmtDate(order.order_date, locale)} />
               <Info label={t("orders.pickupDate")} value={fmtDate(order.pickup_date, locale)} />
@@ -133,6 +126,10 @@ function OrderPage() {
                 </div>
               ))}
             </CardContent>
+          </Card>
+          <Card>
+            <CardHeader><CardTitle className="flex flex-wrap items-baseline justify-between gap-2 text-lg">{t("work.title")}<span className="text-sm font-normal text-muted-foreground">{fmtMinutes(order.gross_minutes, t)}</span></CardTitle></CardHeader>
+            <CardContent><WorkSplit orderId={id} total={order.gross_minutes} rows={data.work} members={members} /></CardContent>
           </Card>
           <Card>
             <CardHeader><CardTitle className="text-lg">{t("order.messages")}</CardTitle></CardHeader>
@@ -175,14 +172,7 @@ function OrderPage() {
                     <Button variant="secondary" onClick={() => patch({ cheques_received: Number(received) || 0, paid: (Number(received) || 0) >= due })}>{t("common.save")}</Button>
                   </div>
                 </div>
-                <div className="rounded-lg border p-3 space-y-2">
-                  <div className="flex justify-between text-sm"><span className="text-muted-foreground">{t("fee.label")}</span><span className="font-semibold">{fmtEur(Number(order.admin_fee_eur), locale)}</span></div>
-                  <div className="grid grid-cols-2 gap-2">
-                    {(["bancontact", "cash"] as const).map((m) => (
-                      <Button key={m} type="button" variant={order.payment_method === m ? "default" : "outline"} onClick={() => patch({ payment_method: order.payment_method === m ? null : m })}>{t(`pay.${m}`)}</Button>
-                    ))}
-                  </div>
-                </div>
+                <FeePayment order={order} />
                 <div className="flex items-center justify-between">
                   <Label htmlFor="paid">{order.paid ? t("order.paid") : t("order.unpaid")}</Label>
                   <Switch id="paid" checked={order.paid} onCheckedChange={(v) => patch({ paid: v })} />

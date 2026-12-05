@@ -5,9 +5,9 @@ export type TicketVariant = "intake" | "receipt";
 
 /** Client-facing ticket texts (nl/fr/en only). */
 export const TICKET_TEXT: Record<ClientLang, Record<string, string>> = {
-  nl: { intake: "AFGIFTEBEWIJS", receipt: "AFHAALBEWIJS", client: "Klant", phone: "Tel.", orderDate: "Afgegeven", pickupDate: "Afhalen", items: "Artikelen", gross: "Totaal tijd", discount: "Korting", creditUsed: "Tegoed gebruikt", net: "Te betalen tijd", cheques: "Dienstencheques", cheque: "cheque", chequesPl: "cheques", creditAdded: "Nieuw tegoed", fee: "Administratiekost", payment: "Betaling", paid: "Betaald", unpaid: "Nog niet betaald", present: "Breng dit ticket mee bij het afhalen.", countedLater: "Uw artikelen worden geteld bij het afhalen.", thanks: "Bedankt voor uw vertrouwen!", terms: "Algemene voorwaarden", electronic: "Elektronische cheques", paper: "Papieren cheques", bancontact: "Bancontact QR", cash: "Cash", vat: "BTW" },
-  fr: { intake: "BON DE DÉPÔT", receipt: "BON DE RETRAIT", client: "Client", phone: "Tél.", orderDate: "Déposé", pickupDate: "Retrait", items: "Articles", gross: "Temps total", discount: "Réduction", creditUsed: "Crédit utilisé", net: "Temps à payer", cheques: "Titres-services", cheque: "titre", chequesPl: "titres", creditAdded: "Nouveau crédit", fee: "Frais administratifs", payment: "Paiement", paid: "Payé", unpaid: "Pas encore payé", present: "Présentez ce ticket lors du retrait.", countedLater: "Vos articles seront comptés au retrait.", thanks: "Merci pour votre confiance !", terms: "Conditions générales", electronic: "Titres électroniques", paper: "Titres papier", bancontact: "Bancontact QR", cash: "Cash", vat: "TVA" },
-  en: { intake: "DROP-OFF TICKET", receipt: "PICK-UP RECEIPT", client: "Client", phone: "Phone", orderDate: "Dropped off", pickupDate: "Pick-up", items: "Items", gross: "Total time", discount: "Discount", creditUsed: "Credit used", net: "Time to pay", cheques: "Service vouchers", cheque: "voucher", chequesPl: "vouchers", creditAdded: "New credit", fee: "Admin fee", payment: "Payment", paid: "Paid", unpaid: "Not paid yet", present: "Bring this ticket when you pick up.", countedLater: "Your items are counted at pick-up.", thanks: "Thank you for your trust!", terms: "Terms and conditions", electronic: "Electronic vouchers", paper: "Paper vouchers", bancontact: "Bancontact QR", cash: "Cash", vat: "VAT" },
+  nl: { finish: "Afwerking", hanger: "Op hanger", folded: "Gevouwen in wasmand", intake: "AFGIFTEBEWIJS", receipt: "AFHAALBEWIJS", client: "Klant", phone: "Tel.", orderDate: "Afgegeven", pickupDate: "Afhalen", items: "Artikelen", gross: "Totaal tijd", discount: "Korting", creditUsed: "Tegoed gebruikt", net: "Te betalen tijd", cheques: "Dienstencheques", cheque: "cheque", chequesPl: "cheques", creditAdded: "Nieuw tegoed", fee: "Administratiekost", payment: "Betaling", paid: "Betaald", unpaid: "Nog niet betaald", present: "Breng dit ticket mee bij het afhalen.", countedLater: "Uw artikelen worden geteld bij het afhalen.", thanks: "Bedankt voor uw vertrouwen!", terms: "Algemene voorwaarden", electronic: "Elektronische cheques", paper: "Papieren cheques", bancontact: "Bancontact QR", cash: "Cash", vat: "BTW" },
+  fr: { finish: "Finition", hanger: "Sur cintre", folded: "Plié dans le panier", intake: "BON DE DÉPÔT", receipt: "BON DE RETRAIT", client: "Client", phone: "Tél.", orderDate: "Déposé", pickupDate: "Retrait", items: "Articles", gross: "Temps total", discount: "Réduction", creditUsed: "Crédit utilisé", net: "Temps à payer", cheques: "Titres-services", cheque: "titre", chequesPl: "titres", creditAdded: "Nouveau crédit", fee: "Frais administratifs", payment: "Paiement", paid: "Payé", unpaid: "Pas encore payé", present: "Présentez ce ticket lors du retrait.", countedLater: "Vos articles seront comptés au retrait.", thanks: "Merci pour votre confiance !", terms: "Conditions générales", electronic: "Titres électroniques", paper: "Titres papier", bancontact: "Bancontact QR", cash: "Cash", vat: "TVA" },
+  en: { finish: "Finish", hanger: "On hanger", folded: "Folded in basket", intake: "DROP-OFF TICKET", receipt: "PICK-UP RECEIPT", client: "Client", phone: "Phone", orderDate: "Dropped off", pickupDate: "Pick-up", items: "Items", gross: "Total time", discount: "Discount", creditUsed: "Credit used", net: "Time to pay", cheques: "Service vouchers", cheque: "voucher", chequesPl: "vouchers", creditAdded: "New credit", fee: "Admin fee", payment: "Payment", paid: "Paid", unpaid: "Not paid yet", present: "Bring this ticket when you pick up.", countedLater: "Your items are counted at pick-up.", thanks: "Thank you for your trust!", terms: "Terms and conditions", electronic: "Electronic vouchers", paper: "Paper vouchers", bancontact: "Bancontact QR", cash: "Cash", vat: "VAT" },
 };
 
 export type TicketLine = { label: string; minutes: number };
@@ -20,6 +20,7 @@ export type TicketData = {
   client: { name: string; phone: string | null } | null;
   orderDate: string;
   pickupDate: string;
+  finish: string | null;
   lines: TicketLine[];
   gross: number; discount: number; creditUsed: number; net: number; cheques: number; creditAdded: number;
   fee: string; paymentMethod: string | null; paid: boolean; voucherType: string;
@@ -45,6 +46,7 @@ export function buildTicketBytes(p: TicketData, cols: number, autoCut: boolean):
   d.align("left");
   d.kv(T["orderDate"]!, p.orderDate);
   d.kv(T["pickupDate"]!, p.pickupDate);
+  if (p.finish && T[p.finish]) d.kv(T["finish"]!, T[p.finish]!);
   if (p.showClient && p.client) {
     d.kv(T["client"]!, p.client.name.slice(0, 24));
     if (p.client.phone) d.kv(T["phone"]!, p.client.phone);

@@ -12,6 +12,8 @@ import { PageHeader } from "@/components/status-badge";
 import { useRoleFlags } from "@/hooks/use-auth";
 import { useT } from "@/lib/i18n";
 import { closingsQuery, ordersQuery, teamMembersQuery } from "@/lib/queries";
+import { workShares } from "@/lib/cheques";
+import { fmtMinutes } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/team")({
   head: () => ({ meta: [{ title: "Team — T.C Services portal" }, { name: "description", content: "Teamleden zonder account." }, { property: "og:title", content: "Team — T.C Services portal" }, { property: "og:description", content: "Teamleden zonder account." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
@@ -64,7 +66,9 @@ function TeamPage() {
         <CardContent className="divide-y p-0">
           {members.length === 0 && <p className="p-6 text-sm text-muted-foreground">{t("team.empty")}</p>}
           {members.map((m) => {
-            const done = orders.filter((o) => o.worked_by === m.id).length;
+            const mine = orders.filter((o) => o.status !== "cancelled" && o.order_work.some((w) => w.member_id === m.id));
+            const done = mine.length;
+            const minutes = mine.reduce((s, o) => s + (workShares(o.gross_minutes, o.order_work).find((w) => w.member_id === m.id)?.share ?? 0), 0);
             const taken = orders.filter((o) => o.taken_by === m.id).length;
             const closed = closings.filter((c) => c.closed_by_member === m.id).length;
             return (
@@ -73,7 +77,7 @@ function TeamPage() {
                   {isAdmin
                     ? <Input aria-label={t("common.name")} defaultValue={m.full_name} onBlur={(e) => e.target.value.trim() && e.target.value !== m.full_name && patch(m.id, { full_name: e.target.value.trim() })} />
                     : <div className="truncate font-medium">{m.full_name}</div>}
-                  <div className="mt-1 text-xs text-muted-foreground">{t("team.takenBy")}: {taken} · {t("team.ordersDone")}: {done} · {t("team.closings")}: {closed}</div>
+                  <div className="mt-1 text-xs text-muted-foreground">{t("team.takenBy")}: {taken} · {t("team.ordersDone")}: {done} · {t("team.minutesDone")}: {fmtMinutes(minutes, t)} · {t("team.closings")}: {closed}</div>
                 </div>
                 {isAdmin && (
                   <div className="flex shrink-0 items-center gap-2">

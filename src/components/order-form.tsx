@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { Minus, Plus, Trash2, UserPlus } from "lucide-react";
+import { Minus, Plus, Shirt, ShoppingBasket, Trash2, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -15,7 +15,7 @@ import { ArticleImage } from "@/components/article-image";
 import { ClientDialog } from "@/components/client-dialog";
 import { useT } from "@/lib/i18n";
 import { articlesQuery, categoriesQuery, clientsQuery, creditsQuery, promotionsQuery, ratesQuery, settingsQuery, teamMembersQuery, type Order, type OrderItem } from "@/lib/queries";
-import { adminFee, euroValue, lineMinutes, orderTotals, promoValidOn, rateOn } from "@/lib/cheques";
+import { adminFee, feePaidOn, euroValue, lineMinutes, orderTotals, promoValidOn, rateOn } from "@/lib/cheques";
 import { articleName, fmtDate, fmtEur, fmtMinutes, today } from "@/lib/format";
 
 type Line = { key: string; article_id: string | null; article_name: string; minutes_per_unit: number; quantity: number; unit: string };
@@ -33,6 +33,7 @@ export function OrderForm({ order, items, onDone }: { order?: Order; items?: Ord
   const { data: settings } = useSuspenseQuery(settingsQuery());
   const { data: members } = useSuspenseQuery(teamMembersQuery());
   const [takenBy, setTakenBy] = useState<string>(order?.taken_by ?? "none");
+  const [finish, setFinish] = useState<string>(order?.finish ?? "");
   const [cat, setCat] = useState("all");
   const [payMethod, setPayMethod] = useState<string>(order?.payment_method ?? "none");
 
@@ -81,13 +82,16 @@ export function OrderForm({ order, items, onDone }: { order?: Order; items?: Ord
 
   async function save() {
     if (!clientId) { toast.error(t("order.selectClient")); return; }
+    if (!order && !finish) { toast.error(t("finish.pick")); return; }
+    const method = payMethod === "none" ? null : payMethod;
     setBusy(true);
     const row = {
       client_id: clientId, order_date: orderDate, pickup_date: pickupDate || null, voucher_type: voucherType,
       promotion_id: promo ? promo.id : null, notes: notes || null,
       gross_minutes: totals.gross, discount_minutes: totals.discount, total_minutes: totals.net,
       credit_used_minutes: totals.creditUsed, credit_added_minutes: totals.creditAdded, cheques_due: totals.cheques,
-      admin_fee_eur: fee, payment_method: payMethod === "none" ? null : payMethod,
+      admin_fee_eur: fee, payment_method: method, fee_paid_on: feePaidOn(method, order?.fee_paid_on, today()),
+      finish: finish || null,
       taken_by: takenBy === "none" ? null : takenBy,
     };
     try {
@@ -145,6 +149,16 @@ export function OrderForm({ order, items, onDone }: { order?: Order; items?: Ord
             </Select>
           </div>
           <Button type="button" variant="outline" className="h-12 self-end" onClick={() => setClientOpen(true)}><UserPlus className="size-4" />{t("order.newClient")}</Button>
+          <div className="space-y-1.5 sm:col-span-3">
+            <Label>{t("finish.label")}</Label>
+            <div className="grid grid-cols-2 gap-2" role="group" aria-label={t("finish.label")}>
+              {(["hanger", "folded"] as const).map((f) => (
+                <Button key={f} type="button" aria-pressed={finish === f} variant={finish === f ? "default" : "outline"} className="h-14 text-base" onClick={() => setFinish(f)}>
+                  {f === "hanger" ? <Shirt className="size-5" /> : <ShoppingBasket className="size-5" />}{t(`finish.${f}`)}
+                </Button>
+              ))}
+            </div>
+          </div>
           {clientId && <p className="text-sm text-muted-foreground sm:col-span-3">{t("credit.available")}: <span className="font-medium text-foreground">{fmtMinutes(available, t)}</span></p>}
         </CardContent>
       </Card>
@@ -265,6 +279,7 @@ export function OrderForm({ order, items, onDone }: { order?: Order; items?: Ord
               )}
               <div className="space-y-2 rounded-lg border p-3">
                 <Row label={t("fee.label")} value={fmtEur(fee, locale)} strong />
+                <p className="text-xs text-muted-foreground">{t("pay.atPickup")}</p>
                 <div className="grid grid-cols-2 gap-2">
                   {(["bancontact", "cash"] as const).map((m) => (
                     <Button key={m} type="button" variant={payMethod === m ? "default" : "outline"} onClick={() => setPayMethod(payMethod === m ? "none" : m)}>{t(`pay.${m}`)}</Button>

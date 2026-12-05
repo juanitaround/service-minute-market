@@ -9,12 +9,13 @@ import { PageHeader } from "@/components/status-badge";
 import { useT, type TKey } from "@/lib/i18n";
 import { articlesQuery, clientsQuery, teamMembersQuery } from "@/lib/queries";
 import { change, periodRange, summarize, type Period } from "@/lib/stats";
+import { exactCheques, workShares } from "@/lib/cheques";
 import { STATUSES, articleName, fmtDate, fmtEur, today } from "@/lib/format";
 
 const statsQuery = (start: string, end: string) => queryOptions({
   queryKey: ["stats", start, end],
   queryFn: async () => {
-    const o = await supabase.from("orders").select("id, client_id, order_date, status, total_minutes, credit_used_minutes, cheques_due, admin_fee_eur, worked_by, clients(region)").gte("order_date", start).lte("order_date", end).limit(10000);
+    const o = await supabase.from("orders").select("id, client_id, order_date, status, total_minutes, credit_used_minutes, cheques_due, admin_fee_eur, gross_minutes, order_work(member_id, minutes), clients(region)").gte("order_date", start).lte("order_date", end).limit(10000);
     if (o.error) throw new Error(o.error.message);
     const i = await supabase.from("order_items").select("article_id, article_name, quantity, amount, unit, line_minutes, orders!inner(order_date, status)").gte("orders.order_date", start).lte("orders.order_date", end).limit(20000);
     if (i.error) throw new Error(i.error.message);
@@ -80,7 +81,12 @@ function Stats() {
     for (const o of curOrders) { const k = fn(o); const e = m.get(k) ?? { orders: 0, cheques: 0 }; e.orders++; e.cheques += o.cheques_due; m.set(k, e); }
     return [...m.entries()].sort((x, y) => y[1].cheques - x[1].cheques);
   };
-  const byTeam = group((o) => members.find((m) => m.id === o.worked_by)?.full_name ?? t("stats.unassigned"));
+  const teamMap = new Map<string, { orders: number; minutes: number }>();
+  for (const o of curOrders) {
+    const shares = o.order_work.length > 0 ? workShares(o.gross_minutes, o.order_work).map((w) => [members.find((m) => m.id === w.member_id)?.full_name ?? "—", w.share] as const) : [[t("stats.unassigned"), o.gross_minutes] as const];
+    for (const [k, min] of shares) { const e = teamMap.get(k) ?? { orders: 0, minutes: 0 }; e.orders++; e.minutes += min; teamMap.set(k, e); }
+  }
+  const byTeam = [...teamMap.entries()].sort((x, y) => y[1].minutes - x[1].minutes).map(([k, v]) => [k, { orders: v.orders, cheques: exactCheques(v.minutes) }] as [string, { orders: number; cheques: number }]);
   const byRegion = group((o) => t(o.clients?.region === "brussels" ? "region.brussels" : "region.flanders"));
   const byStatus = STATUSES.map((s) => [t(`status.${s}`), data.orders.filter((o) => o.status === s && o.order_date >= cur.start && o.order_date <= cur.end).length] as const);
 

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { ArrowLeft, Printer } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { FeePayment } from "@/components/fee-payment";
 import { PrinterSettingsDialog } from "@/components/printer-settings-dialog";
 import { useLogoUrl } from "@/components/brand-logo";
 import { useT, type ClientLang } from "@/lib/i18n";
@@ -56,7 +57,7 @@ function Ticket() {
     variant, lang, header: s.ticket_header, ticketNumber: o.ticket_number,
     company: { name: s.company_name, address: s.company_address, phone: s.company_phone, email: s.company_email, vat: s.vat_number },
     client: o.clients ? { name: o.clients.full_name, phone: o.clients.phone } : null,
-    orderDate: fmtDate(o.order_date, loc), pickupDate: fmtDate(o.pickup_date, loc),
+    orderDate: fmtDate(o.order_date, loc), pickupDate: fmtDate(o.pickup_date, loc), finish: o.finish,
     lines: data.items.map((i) => ({ label: lineLabel(i), minutes: i.line_minutes })),
     gross: o.gross_minutes, discount: o.discount_minutes, creditUsed: o.credit_used_minutes, net: o.total_minutes - o.credit_used_minutes,
     cheques: o.cheques_due, creditAdded: o.credit_added_minutes, fee: fmtEur(Number(o.admin_fee_eur), loc),
@@ -89,6 +90,7 @@ function Ticket() {
         <div className="grid grid-cols-2 gap-2">
           {(["intake", "receipt"] as const).map((v) => <Button key={v} size="sm" variant={variant === v ? "default" : "outline"} onClick={() => go({ type: v })}>{ui(v === "intake" ? "ticket.intake" : "ticket.receipt")}</Button>)}
         </div>
+        {variant === "receipt" && <FeePayment order={o} className="bg-card" />}
         <div className="grid grid-cols-3 gap-2">
           {LANGS.map((l) => <Button key={l.code} size="sm" variant={lang === l.code ? "secondary" : "ghost"} onClick={() => go({ lang: l.code })}>{l.label}</Button>)}
         </div>
@@ -110,6 +112,7 @@ function Ticket() {
         </div>
         <Row k={T["orderDate"]!} v={td.orderDate} />
         <Row k={T["pickupDate"]!} v={td.pickupDate} />
+        {o.finish && T[o.finish] && <Row k={T["finish"]!} v={T[o.finish]!} b />}
         {s.ticket_show_client && td.client && <><Row k={T["client"]!} v={td.client.name} />{td.client.phone && <Row k={T["phone"]!} v={td.client.phone} />}</>}
         <hr className="my-2 border-dashed border-black" />
         {variant === "intake" ? (

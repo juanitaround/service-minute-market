@@ -12,3 +12,4 @@
 - [x] Team (names only) vs Users, P&S-style tickets + thermal printing, look customisation, statistics
 - [x] Epson app points at the published address; the app itself is built on a Mac (NATIVE_APP.md)
 - [x] Whole palette follows the two chosen brand colours
+- [x] QR ticket scanning, work split per team member, hanger/folded, admin fee paid at pick-up, cash count at closing
