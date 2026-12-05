@@ -48,3 +48,4 @@ use the editor.
 - Branding (colours, logo in private `branding` bucket, ticket options) lives on settings; applyBrandColors() sets --primary/--accent plus --brand-h/--brand-s/--accent-h at runtime; every other colour in styles.css (sidebar, text, status, charts, toasts) derives from those, so never hard-code a hue; values are cached in localStorage and applied pre-paint by BRAND_BOOT_SCRIPT in __root.
 - Stats period/aggregation math lives in src/lib/stats.ts (tested); weeks run Monday–Sunday, cancelled orders excluded.
 - orders.taken_by (team_members) records who took in the client at intake, separate from worked_by (who did the ironing).
+- BrandMark uses a CDN copy of the company logo as the signed-out/default image; private uploaded logos still override it through BrandLogo after sign-in, so no private storage access is required on the login page.

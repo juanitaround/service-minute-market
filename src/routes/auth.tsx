@@ -60,8 +60,7 @@ function AuthPage() {
     <div className="min-h-screen grid lg:grid-cols-2">
       <div className="hidden lg:flex flex-col justify-between bg-sidebar text-sidebar-foreground p-12">
         <div className="flex items-center gap-3">
-          <BrandMark className="size-11" />
-          <span className="font-display text-xl font-bold">T.C Services</span>
+          <BrandMark className="size-32" />
         </div>
         <div>
           <p dir="ltr" className="font-display text-5xl font-bold leading-tight text-start">1 dienstencheque<br /><span className="text-sidebar-primary">= 60 minuten.</span></p>
@@ -73,7 +72,7 @@ function AuthPage() {
         <div className="flex justify-end"><LanguageSwitcher /></div>
         <div className="flex-1 flex items-center justify-center">
           <div className="w-full max-w-sm space-y-6">
-            <div className="lg:hidden flex items-center gap-3"><BrandMark /><span className="font-display text-lg font-bold">T.C Services</span></div>
+            <div className="lg:hidden flex items-center gap-3"><BrandMark className="size-28" /></div>
             <div>
               <h1 className="text-3xl font-bold">{mode === "in" ? t("auth.title") : t("auth.signUp")}</h1>
               <p className="text-muted-foreground mt-1">{t("auth.subtitle")}</p>
