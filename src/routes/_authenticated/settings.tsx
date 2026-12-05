@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { Trash2 } from "lucide-react";
+import { Printer, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Badge } from "@/components/ui/badge";
@@ -12,6 +12,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { PageHeader } from "@/components/status-badge";
 import { useT } from "@/lib/i18n";
+import { usePrinterT } from "@/lib/printer-i18n";
+import { PrinterSettingsDialog } from "@/components/printer-settings-dialog";
 import { ratesQuery, settingsQuery } from "@/lib/queries";
 import { rateOn } from "@/lib/cheques";
 import { fmtDate, fmtEur, today } from "@/lib/format";
@@ -24,6 +26,7 @@ export const Route = createFileRoute("/_authenticated/settings")({
 
 function SettingsPage() {
   const { t, locale } = useT();
+  const { t: pt } = usePrinterT();
   const qc = useQueryClient();
   const { data: s } = useSuspenseQuery(settingsQuery());
   const { data: rates } = useSuspenseQuery(ratesQuery());
@@ -59,7 +62,7 @@ function SettingsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t("settings.title")}><Button onClick={save}>{t("common.save")}</Button></PageHeader>
+      <PageHeader title={t("settings.title")}><PrinterSettingsDialog trigger={<Button variant="outline"><Printer className="size-4" />{pt("printer.title")}</Button>} /><Button onClick={save}>{t("common.save")}</Button></PageHeader>
       <Card>
         <CardHeader><CardTitle className="text-lg">{t("settings.rates")}</CardTitle><p className="text-sm text-muted-foreground">{t("settings.ratesHint")}</p></CardHeader>
         <CardContent className="space-y-3">
