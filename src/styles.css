@@ -84,25 +84,26 @@
    * The whole palette hangs off the two brand colours chosen in "Look & tickets":
    * --brand-h / --accent-h are their hues, --brand-s is 0 for a grey brand colour.
    * applyBrandColors() in src/lib/branding.ts overrides these at runtime, so
-   * never hard-code a hue below.
+   * keep derived tokens hue-free. These fallback brand values match the saved
+   * palette so first-time/signed-out visitors don't see the former green theme.
    */
-  --brand-h: 165;
+  --brand-h: 210.3;
   --brand-s: 1;
-  --accent-h: 85;
+  --accent-h: 31.5;
   --background: oklch(0.975 calc(0.006 * var(--brand-s)) var(--brand-h));
   --foreground: oklch(0.24 calc(0.04 * var(--brand-s)) var(--brand-h));
   --card: oklch(0.995 calc(0.003 * var(--brand-s)) var(--brand-h));
   --card-foreground: var(--foreground);
   --popover: var(--card);
   --popover-foreground: var(--foreground);
-  --primary: oklch(0.42 0.09 165);
-  --primary-foreground: oklch(0.98 0.01 85);
+  --primary: oklch(0.6578 0.1096 var(--brand-h));
+  --primary-foreground: oklch(1 0 0);
   --secondary: oklch(0.93 calc(0.02 * var(--brand-s)) var(--brand-h));
   --secondary-foreground: oklch(0.3 calc(0.06 * var(--brand-s)) var(--brand-h));
   --muted: oklch(0.94 calc(0.008 * var(--brand-s)) var(--brand-h));
   --muted-foreground: oklch(0.5 calc(0.03 * var(--brand-s)) var(--brand-h));
-  --accent: oklch(0.86 0.13 85);
-  --accent-foreground: oklch(0.3 0.06 60);
+  --accent: oklch(0.5185 0.1819 var(--accent-h));
+  --accent-foreground: oklch(1 0 0);
   --destructive: oklch(0.58 0.21 27);
   --destructive-foreground: oklch(0.98 0 0);
   /* Status colours follow the brand: "good/ready" = main colour, "busy/attention" = second colour. */
