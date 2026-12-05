@@ -116,24 +116,15 @@ export function feesOutstanding(orders: FeeOrder[]) {
   return feesByMethod(orders.filter((o) => !o.payment_method)).none;
 }
 
-/** Splits minutes over n people in whole minutes; the first ones get the leftover minute. */
-export function splitEvenly(total: number, n: number): number[] {
-  if (n <= 0) return [];
-  const t = Math.max(0, Math.round(total));
-  const base = Math.floor(t / n);
-  const rest = t - base * n;
-  return Array.from({ length: n }, (_, i) => base + (i < rest ? 1 : 0));
-}
-
 /**
- * Minutes each team member did on an order. Entered minutes are used as they are (uneven split);
- * when nobody has minutes entered, the order's minutes are split evenly over everyone involved.
+ * Minutes each team member did on an order: the minutes the team filled in themselves.
+ * Only when one person worked alone and nothing was filled in do they get the whole order;
+ * with several people nothing is divided automatically.
  */
 export function workShares<T extends { minutes: number }>(total: number, rows: T[]): (T & { share: number })[] {
   const entered = rows.reduce((s, r) => s + Math.max(0, Number(r.minutes) || 0), 0);
-  if (entered > 0) return rows.map((r) => ({ ...r, share: Math.max(0, Math.round(Number(r.minutes) || 0)) }));
-  const even = splitEvenly(total, rows.length);
-  return rows.map((r, i) => ({ ...r, share: even[i] ?? 0 }));
+  const alone = rows.length === 1 && entered === 0;
+  return rows.map((r) => ({ ...r, share: alone ? Math.max(0, Math.round(total)) : Math.max(0, Math.round(Number(r.minutes) || 0)) }));
 }
 
 /** Euro notes and coins, in cents, biggest first. */

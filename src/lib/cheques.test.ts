@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { countCash, feePaidOn, feesOnDay, feesOutstanding, splitEvenly, workShares, cashClosing, lineMinutes, adminFee, feesByMethod, settleCredit, chequesDue, discountMinutes, euroValue, exactCheques, orderTotals, promoValidOn, rateOn } from "./cheques";
+import { countCash, feePaidOn, feesOnDay, feesOutstanding, workShares, cashClosing, lineMinutes, adminFee, feesByMethod, settleCredit, chequesDue, discountMinutes, euroValue, exactCheques, orderTotals, promoValidOn, rateOn } from "./cheques";
 
 const rates = [{ valid_from: "2000-01-01", value_eur: 10 }, { valid_from: "2027-01-01", value_eur: 12 }];
 
@@ -82,10 +82,9 @@ describe("administrative costs", () => {
     expect(feePaidOn("bancontact", "2026-12-01", "2026-12-05")).toBe("2026-12-01");
     expect(feePaidOn(null, "2026-12-01", "2026-12-05")).toBeNull();
   });
-  it("splits an order's minutes between team members, evenly or unevenly", () => {
-    expect(splitEvenly(125, 2)).toEqual([63, 62]);
+  it("team members fill in their own minutes; nothing is divided automatically between several people", () => {
     expect(workShares(120, [{ minutes: 0 }]).map((r) => r.share)).toEqual([120]);
-    expect(workShares(120, [{ minutes: 0 }, { minutes: 0 }]).map((r) => r.share)).toEqual([60, 60]);
+    expect(workShares(120, [{ minutes: 0 }, { minutes: 0 }]).map((r) => r.share)).toEqual([0, 0]);
     expect(workShares(120, [{ minutes: 90 }, { minutes: 30 }]).map((r) => r.share)).toEqual([90, 30]);
     expect(workShares(120, [])).toEqual([]);
   });

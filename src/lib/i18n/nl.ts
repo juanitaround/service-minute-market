@@ -339,7 +339,7 @@ export const nl = {
   "work.splitEven": "Gelijk verdelen",
   "work.assigned": "{done} van {total} min verdeeld",
   "work.empty": "Nog niemand aangeduid.",
-  "work.hint": "Zonder ingevulde minuten wordt de bestelling gelijk verdeeld.",
+  "work.hint": "Vul bij elke naam in hoeveel minuten die persoon gedaan heeft.",
   "team.minutesDone": "Minuten gewerkt",
   "pay.choose": "Hoe betaalt de klant de administratiekost?",
   "pay.paidOn": "Betaald op",
@@ -354,5 +354,10 @@ export const nl = {
   "cash.payments": "Betalingen van deze dag",
   "cash.clear": "Wissen",
   "cash.noPayments": "Nog geen betalingen deze dag.",
+  "work.left": "Nog te verdelen: {min} van {total} min",
+  "work.over": "{min} min te veel ingevuld",
+  "work.allDone": "Alles verdeeld",
+  "work.rest": "Rest erbij (+{min} min)",
+  "work.allOne": "{name} deed alles ({min})",
 };
 export type Dict = Record<keyof typeof nl, string>;

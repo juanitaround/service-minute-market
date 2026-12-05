@@ -340,7 +340,7 @@ export const es: Dict = {
   "work.splitEven": "Repartir a partes iguales",
   "work.assigned": "{done} de {total} min repartidos",
   "work.empty": "Nadie asignado todavía.",
-  "work.hint": "Sin minutos indicados, el pedido se reparte a partes iguales.",
+  "work.hint": "Indica junto a cada nombre cuántos minutos hizo esa persona.",
   "team.minutesDone": "Minutos trabajados",
   "pay.choose": "¿Cómo paga el cliente el coste administrativo?",
   "pay.paidOn": "Pagado el",
@@ -355,4 +355,9 @@ export const es: Dict = {
   "cash.payments": "Pagos de este día",
   "cash.clear": "Borrar",
   "cash.noPayments": "Todavía no hay pagos este día.",
+  "work.left": "Falta repartir: {min} de {total} min",
+  "work.over": "{min} min de más",
+  "work.allDone": "Todo repartido",
+  "work.rest": "Añadir el resto (+{min} min)",
+  "work.allOne": "{name} lo hizo todo ({min})",
 };

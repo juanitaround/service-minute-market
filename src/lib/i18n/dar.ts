@@ -340,7 +340,7 @@ export const dar: Dict = {
   "work.splitEven": "قسم بالتساوي",
   "work.assigned": "{done} من {total} دقيقة مقسومة",
   "work.empty": "مازال ما تحدد حتى واحد.",
-  "work.hint": "إلا ما تكتبوش الدقايق، الطلبية كتتقسم بالتساوي.",
+  "work.hint": "كتب حدا كل سمية شحال من دقيقة دار.",
   "team.minutesDone": "الدقايق المخدومة",
   "pay.choose": "كيفاش غادي يخلص الكليان المصاريف الإدارية؟",
   "pay.paidOn": "تخلص نهار",
@@ -355,4 +355,9 @@ export const dar: Dict = {
   "cash.payments": "الخلاص ديال هاد النهار",
   "cash.clear": "مسح",
   "cash.noPayments": "مازال ما كاين حتى خلاص هاد النهار.",
+  "work.left": "مازال خاص يتقسم: {min} من {total} دقيقة",
+  "work.over": "{min} دقيقة زايدة",
+  "work.allDone": "كلشي تقسم",
+  "work.rest": "زيد الباقي (+{min} دقيقة)",
+  "work.allOne": "{name} دار كلشي ({min})",
 };

@@ -49,7 +49,7 @@ use the editor.
 - Stats period/aggregation math lives in src/lib/stats.ts (tested); weeks run Monday–Sunday, cancelled orders excluded.
 - orders.taken_by (team_members) records who took in the client at intake, separate from worked_by (who did the ironing).
 - BrandMark uses a CDN copy of the company logo as the signed-out/default image; private uploaded logos still override it through BrandLogo after sign-in, so no private storage access is required on the login page.
-- Who worked on an order lives in order_work (one row per team member + minutes); orders.worked_by is deprecated. Shares come from workShares() in cheques.ts (entered minutes, else even split of gross_minutes) so every screen agrees.
+- Who worked on an order lives in order_work (one row per team member + minutes); orders.worked_by is deprecated. Shares come from workShares() in cheques.ts: the minutes staff entered; no automatic split between several people (a lone worker with nothing entered gets gross_minutes). components/work-split.tsx saves each change immediately and is shared by the order page and the workshop.
 - Admin fee is paid at pick-up: orders.fee_paid_on is the day it was paid; daily fee totals and cash closing group by fee_paid_on (feesOnDay), never by order_date. Set it through feePaidOn() / components/fee-payment.tsx.
 - orders.finish is 'hanger' | 'folded' (required on new orders); shown via FinishBadge and on tickets.
 - QR ticket scanning (components/scan-ticket.tsx) uses getUserMedia + jsqr, loaded only in the browser; the QR holds the ticket_number. The iOS app needs NSCameraUsageDescription.

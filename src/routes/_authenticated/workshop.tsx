@@ -7,7 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { FinishBadge, PageHeader, StatusBadge } from "@/components/status-badge";
 import { useT } from "@/lib/i18n";
 import { ordersQuery, teamMembersQuery } from "@/lib/queries";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { WorkSplit } from "@/components/work-split";
 import { fmtDate, fmtMinutes } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/workshop")({
@@ -25,11 +25,7 @@ function Workshop() {
     .filter((o) => o.status === "received" || o.status === "in_progress")
     .sort((a, b) => (a.pickup_date ?? "9999").localeCompare(b.pickup_date ?? "9999"));
 
-  async function setStatus(id: string, status: "in_progress" | "ready", member?: string) {
-    if (member) {
-      const w = await supabase.from("order_work").insert({ order_id: id, member_id: member });
-      if (w.error) { toast.error(t("common.error"), { description: w.error.message }); return; }
-    }
+  async function setStatus(id: string, status: "in_progress" | "ready") {
     const r = await supabase.from("orders").update({ status }).eq("id", id);
     if (r.error) { toast.error(t("common.error")); return; }
     toast.success(t(`status.${status}`));
@@ -55,15 +51,7 @@ function Workshop() {
               </div>
               <div className="text-sm text-muted-foreground">{t("orders.pickupDate")}: {fmtDate(o.pickup_date, locale)} · {fmtMinutes(o.total_minutes, t)}</div>
               <FinishBadge finish={o.finish} size="lg" />
-              {o.order_work.length > 0 && <div className="text-sm"><span className="text-muted-foreground">{t("team.workedBy")}: </span><span className="font-medium">{o.order_work.map((w) => members.find((m) => m.id === w.member_id)?.full_name ?? "—").join(", ")}</span></div>}
-              {members.some((m) => m.active && !o.order_work.some((w) => w.member_id === m.id)) && (
-                <Select value="" onValueChange={(v) => v && setStatus(o.id, "in_progress", v)}>
-                  <SelectTrigger aria-label={t("work.add")}><SelectValue placeholder={o.order_work.length > 0 ? t("work.add") : t("team.pickMember")} /></SelectTrigger>
-                  <SelectContent>
-                    {members.filter((m) => m.active && !o.order_work.some((w) => w.member_id === m.id)).map((m) => <SelectItem key={m.id} value={m.id}>{m.full_name}</SelectItem>)}
-                  </SelectContent>
-                </Select>
-              )}
+              <WorkSplit orderId={o.id} total={o.gross_minutes} rows={o.order_work} members={members} onAdded={() => { if (o.status === "received") void setStatus(o.id, "in_progress"); }} />
               {o.status === "received"
                 ? <Button className="h-12 w-full" variant="secondary" onClick={() => setStatus(o.id, "in_progress")}>{t("workshop.start")}</Button>
                 : <Button className="h-12 w-full" onClick={() => setStatus(o.id, "ready")}>{t("workshop.done")}</Button>}
