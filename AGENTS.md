@@ -44,7 +44,7 @@ use the editor.
 - Articles have unit piece/kg/m2; order_items.amount holds the exact (decimal) amount, quantity stays a rounded integer for old code.
 - Daily cash closing lives in cash_closings; expected = previous closing's float kept + day's cash admin fees; math in cashClosing() in cheques.ts; float target is settings.cash_float_eur (admin).
 - "Users" (/users) = sign-in accounts + roles; "Team" (/team) = team_members names only (no login), referenced by orders.worked_by and cash_closings.closed_by_member.
-- Tickets: /ticket/$id?type=intake|receipt&lang=; HTML print + ESC/POS via src/lib/printer.ts (ported from Press & Shine); ticket bytes built in src/lib/ticket.ts. Native Epson printing is stubbed (no native app here).
+- Tickets: /ticket/$id?type=intake|receipt&lang=; HTML print + ESC/POS via src/lib/printer.ts (ported from Press & Shine); ticket bytes built in src/lib/ticket.ts. Native Epson printing (Bluetooth/LAN/USB) goes through the Capacitor `EpsonPrinter` plugin bridged in src/lib/native-printer.ts; plugin sources in native/ios, build steps in NATIVE_APP.md; the bridge must stay a no-op in the browser so the website keeps working.
 - Branding (colours, logo in private `branding` bucket, ticket options) lives on settings; applyBrandColors() sets CSS vars at runtime in the _authenticated layout.
 - Stats period/aggregation math lives in src/lib/stats.ts (tested); weeks run Monday–Sunday, cancelled orders excluded.
 - orders.taken_by (team_members) records who took in the client at intake, separate from worked_by (who did the ironing).
